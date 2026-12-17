@@ -688,9 +688,17 @@ model = SysOneForDecision.from_pretrained_qwen("Qwen/Qwen3.5-0.8B", tokenizer=to
       questions.forEach(q => {
         if (q.type === "choice") {
           const lines = q.criteria.split("\n").map(s => s.trim()).filter(Boolean);
-          for (let i = lines.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [lines[i], lines[j]] = [lines[j], lines[i]];
+          if (lines.length < 2) return;
+          const prev = lines.join("\n");
+          for (let tries = 0; tries < 8; tries++) {
+            for (let i = lines.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              [lines[i], lines[j]] = [lines[j], lines[i]];
+            }
+            if (lines.join("\n") !== prev) break;
+          }
+          if (lines.join("\n") === prev) {
+            lines.push(lines.shift());
           }
           q.criteria = lines.join("\n");
         }
@@ -762,10 +770,20 @@ model = SysOneForDecision.from_pretrained_qwen("Qwen/Qwen3.5-0.8B", tokenizer=to
       if (mode === "static") renderStatic();
     }
 
+    function stableTextScore(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return ((h >>> 0) % 200) / 100 - 1.0; // deterministic [-1, +1], independent of list order
+    }
+
     function renderStatic() {
       const p = PRESETS[currentPreset];
       const results = {};
       let branches = 0;
+      let usedFallback = false;
 
       questions.forEach(q => {
         const key = q.name;
@@ -775,13 +793,20 @@ model = SysOneForDecision.from_pretrained_qwen("Qwen/Qwen3.5-0.8B", tokenizer=to
           const keys = Array.isArray(crit) ? crit : Object.keys(crit);
           branches += keys.length;
           const lmap = {};
-          keys.forEach((k, idx) => lmap[k] = (rec && rec[k] !== undefined) ? rec[k] : (0.1 - idx * 0.1));
+          keys.forEach(k => {
+            if (rec && rec[k] !== undefined) {
+              lmap[k] = rec[k];
+            } else {
+              usedFallback = true;
+              lmap[k] = stableTextScore(k);
+            }
+          });
           const probs = softmaxMap(lmap, temperature);
           const winner = Object.entries(probs).sort((a, b) => b[1] - a[1])[0][0];
           results[key] = { type: "choice", choice: winner, probabilities: probs };
         } else if (q.type === "noul") {
           branches += 1;
-          const logit = typeof rec === "number" ? rec : 0.0;
+          const logit = typeof rec === "number" ? rec : (usedFallback = true, stableTextScore(q.instructions || key));
           const prob = 1 / (1 + Math.exp(-logit / temperature));
           results[key] = { type: "noul", noul: prob, value: prob >= 0.5 };
         } else if (q.type === "score") {
@@ -789,7 +814,14 @@ model = SysOneForDecision.from_pretrained_qwen("Qwen/Qwen3.5-0.8B", tokenizer=to
           const keys = Array.isArray(crit) ? crit : Object.keys(crit);
           branches += keys.length;
           const lmap = {};
-          keys.forEach((k, idx) => lmap[k] = (rec && rec[k] !== undefined) ? rec[k] : (0.1 * idx));
+          keys.forEach(k => {
+            if (rec && rec[k] !== undefined) {
+              lmap[k] = rec[k];
+            } else {
+              usedFallback = true;
+              lmap[k] = stableTextScore(k);
+            }
+          });
           const probs = softmaxMap(lmap, temperature);
           let expScore = 0;
           keys.forEach((k, i) => expScore += probs[k] * (i / Math.max(keys.length - 1, 1)));
@@ -798,7 +830,9 @@ model = SysOneForDecision.from_pretrained_qwen("Qwen/Qwen3.5-0.8B", tokenizer=to
         }
       });
 
-      document.getElementById("metaText").textContent = `Static preview · 1 prefill · ${branches} branches`;
+      document.getElementById("metaText").textContent = usedFallback
+        ? `Static preview (switch to Live API for custom prompts) · ${branches} branches`
+        : `Static preview · 1 prefill · ${branches} branches`;
       drawResults(results);
     }
 
