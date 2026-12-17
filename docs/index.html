@@ -569,7 +569,7 @@ uv run sysone-serve --model Qwen/Qwen3.5-0.8B --head-dir my_domain/model --port 
       <span>
         <a href="https://github.com/Mhdi-kr/sysone" target="_blank" rel="noopener">GitHub ↗</a> ·
         <a href="https://huggingface.co/mhdi-kr/sysone-qwen3.5-2b-head" target="_blank" rel="noopener">Hugging Face ↗</a> ·
-        <a href="sysone_head.onnx" download>sysone_head.onnx (2 MB) ↓</a>
+        <a href="sysone_head.onnx" download>sysone_head.onnx (4 MB) ↓</a>
       </span>
     </footer>
   </main>
@@ -586,9 +586,9 @@ uv run sysone-serve --model Qwen/Qwen3.5-0.8B --head-dir my_domain/model --port 
           { name: "frustration", type: "score", instructions: "Rate customer frustration level.", criteria: "low\nmedium\nhigh\ncritical" }
         ],
         recorded: {
-          ticket_routing: { type: "choice", choice: "logistics", probabilities: { logistics: 0.72, support: 0.19, billing: 0.09 } },
-          is_urgent: { type: "noul", noul: 0.96, value: true },
-          frustration: { type: "score", score: 0.74, selected_level: "high", probabilities: { low: 0.04, medium: 0.14, high: 0.48, critical: 0.34 } }
+          ticket_routing: { type: "choice", choice: "logistics", probabilities: { logistics: 0.7367, billing: 0.1603, support: 0.1030 } },
+          is_urgent: { type: "noul", noul: 0.6514, value: true },
+          frustration: { type: "score", score: 0.6467, selected_level: "high", probabilities: { low: 0.0945, medium: 0.1965, high: 0.3834, critical: 0.3256 } }
         }
       },
       science: {
@@ -599,7 +599,7 @@ uv run sysone-serve --model Qwen/Qwen3.5-0.8B --head-dir my_domain/model --port 
           { name: "answer", type: "choice", instructions: "Select the single correct answer.", criteria: "luster\nmass\nweight\nhardness" }
         ],
         recorded: {
-          answer: { type: "choice", choice: "luster", probabilities: { luster: 0.84, hardness: 0.07, mass: 0.05, weight: 0.04 } }
+          answer: { type: "choice", choice: "luster", probabilities: { luster: 0.6136, hardness: 0.3626, weight: 0.0124, mass: 0.0115 } }
         }
       },
       moderation: {
@@ -612,9 +612,9 @@ uv run sysone-serve --model Qwen/Qwen3.5-0.8B --head-dir my_domain/model --port 
           { name: "privacy_risk", type: "score", instructions: "Rate privacy risk severity.", criteria: "safe\nlow\nmedium\nhigh" }
         ],
         recorded: {
-          contains_pii: { type: "noul", noul: 0.97, value: true },
-          is_harassment: { type: "noul", noul: 0.08, value: false },
-          privacy_risk: { type: "score", score: 0.89, selected_level: "high", probabilities: { safe: 0.02, low: 0.05, medium: 0.18, high: 0.75 } }
+          contains_pii: { type: "noul", noul: 0.8502, value: true },
+          is_harassment: { type: "noul", noul: 0.2997, value: false },
+          privacy_risk: { type: "score", score: 0.5174, selected_level: "medium", probabilities: { safe: 0.2380, low: 0.2243, medium: 0.2851, high: 0.2526 } }
         }
       },
       code: {
@@ -626,8 +626,8 @@ uv run sysone-serve --model Qwen/Qwen3.5-0.8B --head-dir my_domain/model --port 
           { name: "action", type: "choice", instructions: "Review decision?", criteria: "approve\nrequest_changes\nneeds_context" }
         ],
         recorded: {
-          fixes_sqli: { type: "noul", noul: 0.94, value: true },
-          action: { type: "choice", choice: "approve", probabilities: { approve: 0.86, needs_context: 0.09, request_changes: 0.05 } }
+          fixes_sqli: { type: "noul", noul: 0.7481, value: true },
+          action: { type: "choice", choice: "needs_context", probabilities: { needs_context: 0.3937, request_changes: 0.3623, approve: 0.2439 } }
         }
       }
     };
