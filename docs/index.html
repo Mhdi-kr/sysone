@@ -6,12 +6,15 @@
   <title>SysOne — Open-Source System-One Decision Head</title>
   <style>
     :root {
-      --bg: #0c0f14;
-      --surface: #131820;
-      --line: #202733;
-      --text: #eef2f8;
-      --muted: #8492a9;
-      --accent: #7c8cff;
+      --bg: #090c12;
+      --surface: #111622;
+      --surface-2: #161d2c;
+      --line: #232c3f;
+      --ink-1: #f8fafc;   /* Primary titles & winners — NEVER dimmed */
+      --ink-2: #cbd5e1;   /* Body copy */
+      --ink-3: #94a3b8;   /* Captions & secondary metadata only */
+      --accent: #818cf8;
+      --cyan: #38bdf8;
       --green: #34d399;
       --rose: #fb7185;
       --amber: #fbbf24;
@@ -23,155 +26,196 @@
     body {
       margin: 0;
       background: var(--bg);
-      color: var(--text);
+      color: var(--ink-2);
       font-family: var(--sans);
       font-size: 15px;
-      line-height: 1.6;
+      line-height: 1.65;
       -webkit-font-smoothing: antialiased;
     }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; text-underline-offset: 4px; }
-
-    .wrap {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 0 24px;
+    code {
+      font-family: var(--mono);
+      font-size: 0.88em;
+      color: var(--ink-1);
+      background: var(--surface-2);
+      padding: 2px 5px;
+      border-radius: 4px;
     }
 
-    /* Top Nav */
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
     nav {
       border-bottom: 1px solid var(--line);
-      position: sticky;
-      top: 0;
-      background: rgba(12, 15, 20, 0.9);
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(9, 12, 18, 0.92);
       backdrop-filter: blur(10px);
-      z-index: 20;
     }
-    .nav-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 56px;
-    }
-    .brand { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; color: var(--text); }
-    .nav-links { display: flex; gap: 20px; font-size: 13.5px; }
-    .nav-links a { color: var(--muted); }
-    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 58px; gap: 16px; }
+    .brand { font-weight: 700; font-size: 16px; color: var(--ink-1); letter-spacing: -0.02em; }
+    .nav-links { display: flex; gap: 22px; font-size: 13.5px; flex-wrap: wrap; }
+    .nav-links a { color: var(--ink-2); font-weight: 500; }
+    .nav-links a:hover { color: var(--ink-1); text-decoration: none; }
 
-    /* Sections */
-    section {
-      padding: 56px 0;
-      border-bottom: 1px solid var(--line);
-    }
+    /* Typography Hierarchy — Titles stay crisp, high-contrast ink-1 */
+    section { padding: 64px 0; border-bottom: 1px solid var(--line); }
     section:last-of-type { border-bottom: none; }
 
     h1 {
-      font-size: 36px;
-      line-height: 1.15;
-      letter-spacing: -0.025em;
-      margin: 0 0 14px;
-      font-weight: 650;
+      color: var(--ink-1);
+      font-size: 40px;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      margin: 0 0 16px;
+      font-weight: 700;
     }
     h2 {
-      font-size: 20px;
-      letter-spacing: -0.015em;
-      margin: 0 0 16px;
-      font-weight: 600;
+      color: var(--ink-1);
+      font-size: 24px;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      font-weight: 650;
     }
     h3 {
-      font-size: 14px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      margin: 28px 0 12px;
+      color: var(--ink-1);
+      font-size: 16.5px;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+      margin: 34px 0 12px;
       font-weight: 600;
     }
-    p { margin: 0 0 16px; color: #c7d1e0; }
-    .lead { font-size: 17px; color: #b7c4d9; max-width: 68ch; }
+    p { margin: 0 0 16px; color: var(--ink-2); }
+    .lead { font-size: 17.5px; color: var(--ink-2); max-width: 66ch; }
+    .sub-caption { font-size: 13.5px; color: var(--ink-3); margin-bottom: 20px; }
 
-    .links-row {
-      display: flex;
-      gap: 18px;
-      flex-wrap: wrap;
-      margin-top: 20px;
-      font-size: 14px;
-    }
+    .links-row { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 22px; font-size: 14.5px; font-weight: 500; }
 
-    /* Inline key facts strip (no cards) */
+    /* Key Metrics Strip */
     .facts {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-      margin-top: 32px;
-      padding-top: 24px;
+      gap: 20px;
+      margin-top: 36px;
+      padding-top: 28px;
       border-top: 1px solid var(--line);
     }
     @media (max-width: 680px) { .facts { grid-template-columns: repeat(2, 1fr); } }
-    .fact-val { font-family: var(--mono); font-size: 20px; font-weight: 600; color: var(--text); }
-    .fact-lbl { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .fact-val { font-family: var(--mono); font-size: 24px; font-weight: 700; color: var(--ink-1); }
+    .fact-lbl { font-size: 13px; color: var(--ink-3); margin-top: 4px; }
 
-    /* Minimal flow diagram */
     .flow {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 28px;
-      font-family: var(--mono);
-      font-size: 12.5px;
-      color: var(--muted);
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      margin-top: 28px; font-family: var(--mono); font-size: 12.5px; color: var(--ink-3);
     }
-    .flow span.node { color: var(--text); border-bottom: 1px solid var(--accent); padding-bottom: 2px; }
+    .flow span.node { color: var(--ink-1); font-weight: 600; border-bottom: 2px solid var(--accent); padding-bottom: 2px; }
 
-    /* Demo layout (flat, 2-col) */
-    .demo-bar {
+    /* Section 2: Read-Only Recorded Examples (OUTSIDE Demo) */
+    .ro-tabs { display: flex; gap: 18px; margin-bottom: 18px; flex-wrap: wrap; }
+    .ro-tab {
+      background: none; border: none; padding: 0 0 6px;
+      color: var(--ink-3); font-size: 14px; font-weight: 500; cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .ro-tab:hover { color: var(--ink-1); }
+    .ro-tab.active { color: var(--ink-1); font-weight: 600; border-bottom-color: var(--accent); }
+
+    .ro-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    @media (max-width: 760px) { .ro-grid { grid-template-columns: 1fr; } }
+    .ro-label { font-size: 12px; font-family: var(--mono); color: var(--ink-3); margin-bottom: 8px; }
+    .ro-quote {
+      color: var(--ink-1);
+      font-size: 14.5px;
+      line-height: 1.6;
+      background: var(--surface);
+      border-left: 3px solid var(--accent);
+      padding: 14px 16px;
+      border-radius: 0 6px 6px 0;
+    }
+
+    /* Section 3: Interactive Demo (Live Inference Only) */
+    .runtime-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 16px;
       flex-wrap: wrap;
-      margin-bottom: 18px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      margin-bottom: 22px;
     }
-    .presets { display: flex; gap: 16px; flex-wrap: wrap; }
-    .link-btn {
-      background: none; border: none; padding: 0; color: var(--muted);
-      font-size: 13.5px; cursor: pointer; font-family: var(--sans);
+    .mode-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .mode-btn {
+      background: transparent; border: 1px solid var(--line); color: var(--ink-2);
+      padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
-    .link-btn:hover, .link-btn.active { color: var(--text); }
-    .link-btn.active { text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--accent); }
+    .mode-btn.active { background: var(--accent); color: #090c12; border-color: transparent; }
 
-    .endpoint-bar {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 20px;
-      font-size: 12.5px;
-      color: var(--muted);
-      flex-wrap: wrap;
-    }
-    .endpoint-bar input {
-      width: 260px;
-      padding: 6px 10px;
+    .hw-badge {
       font-family: var(--mono);
       font-size: 12px;
+      color: var(--ink-1);
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
+    .hw-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .hw-dot.warn { background: var(--amber); }
+
+    /* Browser Model Downloader with Circular Progress */
+    .loader-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    .ring-wrap { position: relative; width: 52px; height: 52px; flex-shrink: 0; }
+    .ring-wrap svg { transform: rotate(-90deg); width: 52px; height: 52px; }
+    .ring-bg { fill: none; stroke: #232c3f; stroke-width: 4.5; }
+    .ring-fg {
+      fill: none; stroke: var(--cyan); stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-dasharray: 138.23;
+      stroke-dashoffset: 138.23;
+      transition: stroke-dashoffset 0.2s linear;
+    }
+    .ring-pct {
+      position: absolute; inset: 0;
+      display: grid; place-items: center;
+      font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--ink-1);
+    }
+    .loader-info { flex: 1; min-width: 200px; }
+    .loader-title { font-weight: 600; font-size: 14px; color: var(--ink-1); }
+    .loader-sub { font-family: var(--mono); font-size: 12px; color: var(--ink-3); margin-top: 2px; }
 
     .demo-grid {
       display: grid;
       grid-template-columns: 1.05fr 0.95fr;
       gap: 32px;
-      border-top: 1px solid var(--line);
-      padding-top: 22px;
     }
     @media (max-width: 760px) { .demo-grid { grid-template-columns: 1fr; } }
 
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    label { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-1); margin-bottom: 6px; }
     textarea, input, select {
       width: 100%;
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 6px;
-      color: var(--text);
+      color: var(--ink-1);
       padding: 9px 11px;
       font-family: var(--sans);
       font-size: 13.5px;
@@ -182,119 +226,109 @@
 
     .q-row { padding: 12px 0; border-top: 1px solid var(--line); }
     .q-row:first-child { margin-top: 14px; }
-    .q-top {
-      display: grid;
-      grid-template-columns: 1fr 86px 22px;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 6px;
-    }
-    .q-name {
-      background: transparent; border: none; padding: 2px 0; font-weight: 600;
-    }
+    .q-top { display: grid; grid-template-columns: 1fr 90px 24px; gap: 8px; align-items: center; margin-bottom: 6px; }
+    .q-name { background: transparent; border: none; padding: 2px 0; font-weight: 650; color: var(--ink-1); }
     .q-opts { margin-top: 6px; min-height: 58px; font-family: var(--mono); font-size: 12px; }
-    .rm-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 15px; padding: 0; }
+    .rm-btn { background: none; border: none; color: var(--ink-3); cursor: pointer; font-size: 16px; padding: 0; }
     .rm-btn:hover { color: var(--rose); }
 
     .toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--line);
-      gap: 10px;
-      flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line);
+      gap: 10px; flex-wrap: wrap;
     }
+    .link-btn {
+      background: none; border: none; padding: 0; color: var(--ink-2);
+      font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .link-btn:hover { color: var(--ink-1); text-decoration: underline; text-underline-offset: 4px; }
     .run-btn {
-      background: var(--accent);
-      color: #090d16;
-      border: none;
-      border-radius: 6px;
-      padding: 8px 18px;
-      font-weight: 600;
-      font-size: 13.5px;
-      cursor: pointer;
+      background: var(--accent); color: #090c12; border: none; border-radius: 6px;
+      padding: 9px 18px; font-weight: 650; font-size: 13.5px; cursor: pointer;
     }
     .run-btn:hover { filter: brightness(1.08); }
     .run-btn:disabled { opacity: 0.5; cursor: wait; }
 
     .meta-line {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      gap: 10px;
+      font-family: var(--mono); font-size: 12px; color: var(--ink-3);
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px; gap: 10px;
     }
     .temp-ctrl {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 16px;
+      display: flex; align-items: center; gap: 10px;
+      font-family: var(--mono); font-size: 12.5px; color: var(--ink-2);
+      margin-bottom: 18px;
     }
-    .temp-ctrl input[type="range"] { width: 130px; padding: 0; border: none; background: transparent; }
+    .temp-ctrl input[type="range"] { width: 140px; padding: 0; border: none; background: transparent; }
 
+    /* Probability Bars */
     .res-row { padding: 14px 0; border-top: 1px solid var(--line); }
     .res-row:first-child { border-top: none; padding-top: 0; }
     .res-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
-    .res-name { font-weight: 600; }
-    .res-type { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-left: 8px; }
-    .res-val { font-family: var(--mono); font-size: 13.5px; font-weight: 600; }
+    .res-name { font-weight: 650; font-size: 14.5px; color: var(--ink-1); }
+    .res-type { font-family: var(--mono); font-size: 11px; color: var(--ink-3); margin-left: 8px; }
+    .res-val { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--ink-1); }
     .res-val.yes { color: var(--green); }
     .res-val.no { color: var(--rose); }
     .res-val.score { color: var(--amber); }
 
     .bar-item { margin: 7px 0; }
-    .bar-lbl { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
-    .bar-lbl.win { color: var(--text); font-weight: 500; }
+    .bar-lbl { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-3); margin-bottom: 4px; }
+    .bar-lbl.win { color: var(--ink-1); font-weight: 600; }
     .bar-lbl .pct { font-family: var(--mono); font-size: 12px; }
-    .track { height: 5px; background: var(--surface); border-radius: 99px; overflow: hidden; }
-    .fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.2s ease; }
-    .fill.dim { background: #333e54; }
+    .track { height: 6px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+    .fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.25s ease; }
+    .fill.dim { background: #334155; }
     .fill.yes { background: var(--green); }
     .fill.no { background: var(--rose); }
 
-    /* Tables */
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 14px 0 24px;
-      font-size: 13.5px;
+    /* Selectable Example Cards at bottom of Demo */
+    .example-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 12px;
     }
-    th, td {
+    @media (max-width: 780px) { .example-cards { grid-template-columns: repeat(2, 1fr); } }
+    .ex-card {
       text-align: left;
-      padding: 10px 12px 10px 0;
-      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
-    th { color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .ex-card:hover { border-color: var(--accent); background: var(--surface-2); }
+    .ex-card.active { border-color: var(--cyan); background: #122132; }
+    .ex-card-title { font-size: 13.5px; font-weight: 650; color: var(--ink-1); margin-bottom: 4px; }
+    .ex-card-sub { font-size: 12px; color: var(--ink-3); line-height: 1.4; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; margin: 14px 0 24px; font-size: 13.5px; }
+    th, td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); }
+    th { color: var(--ink-1); font-weight: 600; font-size: 12.5px; }
+    td { color: var(--ink-2); }
     td.num, th.num { text-align: right; font-family: var(--mono); }
-    tr.highlight td { color: var(--text); font-weight: 600; }
+    tr.highlight td { color: var(--ink-1); font-weight: 650; }
 
     pre {
       background: var(--surface);
+      border: 1px solid var(--line);
       border-radius: 6px;
       padding: 14px 16px;
       overflow-x: auto;
       font-family: var(--mono);
       font-size: 12.5px;
       line-height: 1.55;
-      color: #c5d1e6;
+      color: var(--ink-1);
       margin: 12px 0 0;
     }
     footer {
       padding: 32px 0 48px;
       font-size: 13px;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
+      color: var(--ink-3);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
     }
   </style>
 </head>
@@ -304,51 +338,51 @@
       <a href="#summary" class="brand">SysOne</a>
       <div class="nav-links">
         <a href="#summary">Summary</a>
-        <a href="#demo">Demo</a>
-        <a href="#training">Training & Data</a>
-        <a href="story.html">Lifecycle Animation</a>
-        <a href="how-it-works.html">Subsystem Explorer</a>
-        <a href="https://huggingface.co/mhdi-kr/sysone-qwen3.5-0.8b-head" target="_blank" rel="noopener">Hugging Face ↗</a>
+        <a href="#examples">Recorded Outputs</a>
+        <a href="#demo">Live Demo</a>
+        <a href="#training">Training &amp; Data</a>
+        <a href="story.html">Animation</a>
+        <a href="https://huggingface.co/mhdi-kr/sysone-qwen3.5-2b-head" target="_blank" rel="noopener">Hugging Face ↗</a>
       </div>
     </div>
   </nav>
 
   <main class="wrap">
-    <!-- 1. BRIEF SUMMARY -->
+    <!-- 1. SUMMARY -->
     <section id="summary">
       <h1>System-One decisions without token generation.</h1>
       <p class="lead">
-        <strong>SysOne</strong> surgically replaces an LLM's vocabulary <code>lm_head</code> (and strips vision &amp; MTP modules)
-        with a 2 MB calibrated decision head. It evaluates <code>choice</code>, <code>score</code>, and <code>noul</code>
-        questions in a single shared-prefix forward pass—with exact choice-order invariance across hybrid DeltaNet + attention backbones.
+        <strong>SysOne</strong> removes an LLM's vocabulary <code>lm_head</code> and vision encoder, attaching a compact
+        calibrated decision head. It evaluates <code>choice</code>, <code>score</code>, and <code>noul</code> questions
+        in one shared-prefix forward pass with 0.0% option-order bias.
       </p>
 
       <div class="links-row">
-        <a href="https://huggingface.co/mhdi-kr/sysone-qwen3.5-0.8b-head" target="_blank" rel="noopener">Model Weights (HF) ↗</a>
-        <a href="#demo">Try Interactive Demo ↓</a>
-        <a href="#training">Benchmarks &amp; Training ↓</a>
+        <a href="https://huggingface.co/mhdi-kr/sysone-qwen3.5-2b-head" target="_blank" rel="noopener">Qwen3.5-2B Weights (HF) ↗</a>
+        <a href="https://huggingface.co/mhdi-kr/sysone-qwen3.5-0.8b-head" target="_blank" rel="noopener">Qwen3.5-0.8B Weights (HF) ↗</a>
+        <a href="story.html">Watch Lifecycle Animation ↗</a>
       </div>
 
-      <div class="flow" aria-label="Architecture flow">
+      <div class="flow">
         <span class="node">State</span> →
-        <span class="node">1× Prefix Cache (DeltaNet + QSA)</span> →
-        <span class="node">K Parallel Branches</span> →
-        <span class="node">SysOne Head (2.1 MB)</span> →
+        <span class="node">1× Prefix Cache (DeltaNet + Attention)</span> →
+        <span class="node">K Parallel Lanes</span> →
+        <span class="node">SysOne Head</span> →
         <span class="node">Choice · Score · Noul</span>
       </div>
 
       <div class="facts">
         <div>
-          <div class="fact-val">+26.0%</div>
-          <div class="fact-lbl">Avg gain across 5 HF tasks</div>
+          <div class="fact-val">86.7%</div>
+          <div class="fact-lbl">AG News (100% Qwen4 agree)</div>
         </div>
         <div>
-          <div class="fact-val">90% / 80%</div>
-          <div class="fact-lbl">BoolQ (noul) / AG News (choice)</div>
+          <div class="fact-val">70.0%</div>
+          <div class="fact-lbl">ARC-Challenge (2B distilled)</div>
         </div>
         <div>
-          <div class="fact-val">-48%</div>
-          <div class="fact-lbl">KL divergence to 35B-A3B</div>
+          <div class="fact-val">81.0%</div>
+          <div class="fact-lbl">MNLI @ 70% selective coverage</div>
         </div>
         <div>
           <div class="fact-val">0.0%</div>
@@ -357,38 +391,74 @@
       </div>
     </section>
 
-    <!-- 2. INTERACTIVE DEMO -->
-    <section id="demo">
-      <h2>Interactive Demo</h2>
-      <p>
-        Explore real outputs from <code>mhdi-kr/sysone-qwen3.5-0.8b-head</code> directly in the browser,
-        adjust calibration temperature <code>τ</code> live, or point to your local <code>/v1/decide</code> server for custom prompts.
+    <!-- 2. READ-ONLY RECORDED OUTPUTS (OUTSIDE DEMO — NO EDITABLE INPUTS) -->
+    <section id="examples">
+      <h2>Recorded Model Outputs</h2>
+      <p class="sub-caption">
+        Static snapshots recorded from <code>mhdi-kr/sysone-qwen3.5-2b-head</code> (read-only). To run your own custom prompts, use the Live Demo below.
       </p>
 
-      <div class="demo-bar">
-        <div class="presets">
-          <button class="link-btn" data-preset="support" onclick="loadPreset('support')">Support Ticket</button>
-          <button class="link-btn" data-preset="science" onclick="loadPreset('science')">ARC Science QA</button>
-          <button class="link-btn" data-preset="moderation" onclick="loadPreset('moderation')">Safety Guardrail</button>
-          <button class="link-btn" data-preset="code" onclick="loadPreset('code')">Code Review</button>
+      <div class="ro-tabs" id="roTabs">
+        <button class="ro-tab active" data-ro="support" onclick="showRecorded('support')">Support Ticket</button>
+        <button class="ro-tab" data-ro="science" onclick="showRecorded('science')">ARC Science QA</button>
+        <button class="ro-tab" data-ro="moderation" onclick="showRecorded('moderation')">Safety Guardrail</button>
+        <button class="ro-tab" data-ro="code" onclick="showRecorded('code')">Code Review</button>
+      </div>
+
+      <div class="ro-grid">
+        <div>
+          <div class="ro-label">INPUT STATE (READ-ONLY)</div>
+          <div class="ro-quote" id="roState"></div>
+        </div>
+        <div>
+          <div class="ro-label">RECORDED SYSONE OUTPUT · 1 PREFILL · 0 GENERATED TOKENS</div>
+          <div id="roResults"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE LIVE DEMO (BROWSER WEBGPU/WASM OR LIVE API) -->
+    <section id="demo">
+      <h2>Interactive Demo</h2>
+      <p class="sub-caption">
+        Run real inference on custom prompts either <strong>100% inside your browser</strong> (WebGPU / WASM via Transformers.js) or against your local <code>sysone-serve</code> endpoint.
+      </p>
+
+      <div class="runtime-bar">
+        <div class="mode-group">
+          <button class="mode-btn active" id="btnModeBrowser" onclick="setRuntimeMode('browser')">In-Browser (WebGPU / WASM)</button>
+          <button class="mode-btn" id="btnModeApi" onclick="setRuntimeMode('api')">Live Local API</button>
+          <input id="apiEndpoint" value="http://127.0.0.1:8765" style="display:none;width:230px;padding:6px 10px;font-family:var(--mono);font-size:12px" />
+        </div>
+        <div class="hw-badge" id="hwBadge">
+          <span class="hw-dot" id="hwDot"></span>
+          <span id="hwText">Detecting hardware...</span>
         </div>
       </div>
 
-      <div class="endpoint-bar">
-        <span>Mode:</span>
-        <button class="link-btn active" id="modeStaticBtn" onclick="setMode('static')">Static Preview (Recorded Outputs)</button>
-        <span>·</span>
-        <button class="link-btn" id="modeLiveBtn" onclick="setMode('live')">Live API</button>
-        <input id="endpointUrl" value="http://127.0.0.1:8765" style="display:none" placeholder="http://127.0.0.1:8765" />
+      <!-- Browser Model Download Bar with Circular Progress -->
+      <div class="loader-row" id="browserLoader">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 52 52">
+            <circle class="ring-bg" cx="26" cy="26" r="22"></circle>
+            <circle class="ring-fg" id="ringFg" cx="26" cy="26" r="22"></circle>
+          </svg>
+          <div class="ring-pct" id="ringPct">0%</div>
+        </div>
+        <div class="loader-info">
+          <div class="loader-title" id="loaderTitle">In-Browser Model Not Loaded</div>
+          <div class="loader-sub" id="loaderSub">onnx-community/Qwen2.5-0.5B-Instruct (INT4 · ~350 MB, cached locally in browser)</div>
+        </div>
+        <button class="run-btn" id="loadModelBtn" onclick="loadBrowserModel()">Download &amp; Load</button>
       </div>
 
       <div class="demo-grid">
         <div>
           <label for="stateInput">State</label>
-          <textarea id="stateInput"></textarea>
+          <textarea id="stateInput" placeholder="Type any context, user message, or document..."></textarea>
           <div id="questionList"></div>
           <div class="toolbar">
-            <div class="presets">
+            <div style="display:flex;gap:14px;flex-wrap:wrap">
               <button class="link-btn" onclick="addQuestion('choice')">+ Choice</button>
               <button class="link-btn" onclick="addQuestion('score')">+ Score</button>
               <button class="link-btn" onclick="addQuestion('noul')">+ Noul</button>
@@ -400,275 +470,341 @@
 
         <div>
           <div class="meta-line">
-            <span id="metaText">Static preview · 1 prefill</span>
+            <span id="metaText">Ready</span>
             <button class="link-btn" onclick="copyCurl()">Copy curl</button>
           </div>
           <div class="temp-ctrl">
             <span>Temperature τ:</span>
-            <input type="range" id="tempSlider" min="0.2" max="2.5" step="0.05" value="0.79" oninput="onTempChange(this.value)" />
-            <span id="tempVal">0.79</span>
+            <input type="range" id="tempSlider" min="0.2" max="2.5" step="0.05" value="1.0" oninput="onTempChange(this.value)" />
+            <span id="tempVal">1.00</span>
           </div>
-          <div id="resultsContainer"></div>
+          <div id="resultsContainer">
+            <p class="sub-caption">Load the in-browser model (or switch to Live Local API) and press <strong>Decide</strong>.</p>
+          </div>
         </div>
       </div>
+
+      <h3>Fill Inputs from an Example</h3>
+      <div class="example-cards" id="exampleCards"></div>
     </section>
 
-    <!-- 3. TRAINING DETAILS & DATASETS -->
+    <!-- 4. TRAINING DETAILS & DATASETS -->
     <section id="training">
       <h2>Training Details &amp; Datasets</h2>
       <p>
-        Rather than training a cold random head from scratch, SysOne extracts a 2-row zero-shot probe
-        (<code>lm_head["Yes"] - lm_head["No"]</code>) before deleting <code>lm_head</code>, adds a zero-initialized
-        residual interaction MLP, and distills soft probability distributions from a larger teacher model in a single pass.
+        SysOne extracts a 2-row zero-shot probe (<code>lm_head["Yes"] − lm_head["No"]</code>) before dropping
+        <code>lm_head</code>, attaches a zero-initialized residual interaction MLP + 4-layer feature fusion, and distills
+        comparative permutation-averaged soft targets from <code>Qwen4-35B-A3B</code> into a frozen <code>Qwen3.5</code>
+        backbone via LoRA across all 10 DeltaNet, Attention, and MLP projections.
       </p>
 
-      <h3>Pipeline &amp; Hyperparameters</h3>
+      <h3>Pipeline Configuration</h3>
       <table>
         <thead>
           <tr><th>Component</th><th>Configuration</th></tr>
         </thead>
         <tbody>
-          <tr><td>Teacher Model</td><td><code>Qwen4-35B-A3B</code> (<code>qwen4:latest</code> via comparative permutation-averaged <code>logprobs</code>)</td></tr>
-          <tr><td>Student Backbone</td><td><code>Qwen/Qwen3.5-0.8B</code> + LoRA (<code>r=8</code>, <code>alpha=16</code>) + 4-layer feature fusion</td></tr>
-          <tr><td>Trainable Params</td><td><code>1,068,233</code> / <code>753.5M</code> (<code>0.14%</code> total: 527K head + 541K LoRA adapters)</td></tr>
-          <tr><td>Distillation Loss</td><td><code>KL(p_teacher || p_student) + 0.25 · Brier + 0.25 · OrdinalEMD + 0.05 · ||w - w₀||²</code></td></tr>
-          <tr><td>Optimization</td><td>AdamW (<code>lr=2e-4</code>, <code>weight_decay=0.05</code>, cosine schedule, 3 epochs, val-KL early stopping)</td></tr>
-          <tr><td>Calibration</td><td>Per-primitive post-hoc L-BFGS temperature scaling (separate <code>τ</code> for <code>choice</code>, <code>score</code>, <code>noul</code>)</td></tr>
+          <tr><td>Teacher</td><td><code>Qwen4-35B-A3B</code> (comparative permutation-averaged <code>logprobs</code>, entropy-filtered <code>H ≤ 1.2</code>)</td></tr>
+          <tr><td>Student</td><td><code>Qwen/Qwen3.5-2B</code> (1,000 train / 100 val / 150 test) &amp; <code>Qwen/Qwen3.5-0.8B</code></td></tr>
+          <tr><td>Trainable Patch</td><td><code>0.88%</code> of 2B params: 4-layer fusion head + LoRA (<code>r=16</code>) across DeltaNet, Attention &amp; MLP</td></tr>
+          <tr><td>Loss</td><td><code>0.75·(KL + 0.25·Brier + 0.25·OrdinalEMD) + 0.25·HardCE + 0.05·||w − w₀||²</code></td></tr>
+          <tr><td>Calibration</td><td>Per-primitive post-hoc L-BFGS temperature scaling (<code>τ_choice</code>, <code>τ_score</code>, <code>τ_noul</code>)</td></tr>
         </tbody>
       </table>
 
       <h3>Datasets Used (5 Hugging Face Benchmarks · All 3 Primitives)</h3>
       <table>
         <thead>
-          <tr><th>Dataset</th><th>Primitive</th><th>Split Used</th><th>Task</th></tr>
+          <tr><th>Dataset</th><th>Primitive</th><th>Split (2B Run)</th><th>Task</th></tr>
         </thead>
         <tbody>
-          <tr>
-            <td><a href="https://huggingface.co/datasets/fancyzhx/ag_news" target="_blank" rel="noopener">fancyzhx/ag_news</a></td>
-            <td><code>choice</code></td>
-            <td>40 train / 10 val / 20 test</td>
-            <td>4-way news topic routing</td>
-          </tr>
-          <tr>
-            <td><a href="https://huggingface.co/datasets/nyu-mll/glue" target="_blank" rel="noopener">nyu-mll/glue</a> (MNLI)</td>
-            <td><code>choice</code></td>
-            <td>40 train / 10 val / 20 test</td>
-            <td>3-way natural language inference</td>
-          </tr>
-          <tr>
-            <td><a href="https://huggingface.co/datasets/google/boolq" target="_blank" rel="noopener">google/boolq</a></td>
-            <td><code>noul</code></td>
-            <td>40 train / 10 val / 20 test</td>
-            <td>Binary yes/no reading comprehension</td>
-          </tr>
-          <tr>
-            <td><a href="https://huggingface.co/datasets/nyu-mll/glue" target="_blank" rel="noopener">nyu-mll/glue</a> (STS-B)</td>
-            <td><code>score</code></td>
-            <td>40 train / 10 val / 20 test</td>
-            <td>6-level ordered similarity rubric (0–5)</td>
-          </tr>
-          <tr>
-            <td><a href="https://huggingface.co/datasets/allenai/ai2_arc" target="_blank" rel="noopener">allenai/ai2_arc</a> (ARC-Challenge)</td>
-            <td><code>choice</code></td>
-            <td>40 train / 10 val / 20 test</td>
-            <td>4-way science reasoning</td>
-          </tr>
+          <tr><td><a href="https://huggingface.co/datasets/fancyzhx/ag_news" target="_blank" rel="noopener">fancyzhx/ag_news</a></td><td><code>choice</code></td><td>200 / 20 / 30</td><td>4-way news classification</td></tr>
+          <tr><td><a href="https://huggingface.co/datasets/allenai/ai2_arc" target="_blank" rel="noopener">allenai/ai2_arc</a> (ARC-Challenge)</td><td><code>choice</code></td><td>200 / 20 / 30</td><td>4-way science reasoning</td></tr>
+          <tr><td><a href="https://huggingface.co/datasets/nyu-mll/glue" target="_blank" rel="noopener">nyu-mll/glue</a> (MNLI)</td><td><code>choice</code></td><td>200 / 20 / 30</td><td>3-way natural language inference</td></tr>
+          <tr><td><a href="https://huggingface.co/datasets/google/boolq" target="_blank" rel="noopener">google/boolq</a></td><td><code>noul</code></td><td>200 / 20 / 30</td><td>Binary yes/no reading comprehension</td></tr>
+          <tr><td><a href="https://huggingface.co/datasets/nyu-mll/glue" target="_blank" rel="noopener">nyu-mll/glue</a> (STS-B)</td><td><code>score</code></td><td>200 / 20 / 30</td><td>6-level ordered similarity rubric (0–5)</td></tr>
         </tbody>
       </table>
 
-      <h3>Held-Out Benchmarks: Zero-Shot 0.8B vs. SysOne (100 Questions)</h3>
+      <h3>Held-Out Benchmarks: Zero-Shot 2B vs. SysOne 2B (150 Questions)</h3>
       <table>
         <thead>
           <tr>
             <th>Benchmark (Primitive)</th>
             <th class="num">Before</th>
-            <th class="num">SysOne</th>
-            <th class="num">Gain</th>
+            <th class="num">SysOne 2B</th>
             <th class="num">Teacher Agree</th>
             <th class="num">KL (↓)</th>
             <th class="num">Brier (↓)</th>
+            <th class="num">Acc @ 70% Cov</th>
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <td>AG News (<code>choice</code>)</td>
-            <td class="num">40.0%</td>
-            <td class="num">80.0%</td>
-            <td class="num">+40.0%</td>
-            <td class="num">90.0%</td>
-            <td class="num">0.172</td>
-            <td class="num">0.294</td>
-          </tr>
-          <tr>
-            <td>MNLI (<code>choice</code>)</td>
-            <td class="num">30.0%</td>
-            <td class="num">70.0%</td>
-            <td class="num">+40.0%</td>
-            <td class="num">65.0%</td>
-            <td class="num">0.251</td>
-            <td class="num">0.438</td>
-          </tr>
-          <tr>
-            <td>BoolQ (<code>noul</code>)</td>
-            <td class="num">60.0%</td>
-            <td class="num">90.0%</td>
-            <td class="num">+30.0%</td>
-            <td class="num">70.0%</td>
-            <td class="num">0.781</td>
-            <td class="num">0.104</td>
-          </tr>
-          <tr>
-            <td>STS-B 0–5 (<code>score</code>)</td>
-            <td class="num">15.0%</td>
-            <td class="num">45.0%</td>
-            <td class="num">+30.0%</td>
-            <td class="num">65.0%</td>
-            <td class="num">0.308</td>
-            <td class="num">0.697</td>
-          </tr>
-          <tr>
-            <td>ARC-Challenge (<code>choice</code>)</td>
-            <td class="num">55.0%</td>
-            <td class="num">45.0%</td>
-            <td class="num">-10.0%</td>
-            <td class="num">45.0%</td>
-            <td class="num">0.654</td>
-            <td class="num">0.617</td>
-          </tr>
-          <tr class="highlight">
-            <td>5-Task Average</td>
-            <td class="num">40.0%</td>
-            <td class="num">66.0%</td>
-            <td class="num">+26.0%</td>
-            <td class="num">67.0%</td>
-            <td class="num">0.433 (-48%)</td>
-            <td class="num">0.430 (-34%)</td>
-          </tr>
+          <tr><td>AG News (<code>choice</code>)</td><td class="num">83.3%</td><td class="num">86.7%</td><td class="num">100.0%</td><td class="num">0.058</td><td class="num">0.269</td><td class="num">90.5%</td></tr>
+          <tr><td>BoolQ (<code>noul</code>)</td><td class="num">80.0%</td><td class="num">76.7%</td><td class="num">66.7%</td><td class="num">0.679</td><td class="num">0.165</td><td class="num">76.2%</td></tr>
+          <tr><td>ARC-Challenge (<code>choice</code>)</td><td class="num">60.0%</td><td class="num">70.0%</td><td class="num">80.0%</td><td class="num">0.473</td><td class="num">0.510</td><td class="num">71.4%</td></tr>
+          <tr><td>MNLI (<code>choice</code>)</td><td class="num">30.0%</td><td class="num">60.0%</td><td class="num">56.7%</td><td class="num">0.326</td><td class="num">0.459</td><td class="num">81.0%</td></tr>
+          <tr><td>STS-B 0–5 (<code>score</code>)</td><td class="num">20.0%</td><td class="num">36.7%</td><td class="num">50.0%</td><td class="num">0.702</td><td class="num">0.726</td><td class="num">52.4%</td></tr>
+          <tr class="highlight"><td>5-Task Average</td><td class="num">54.7%</td><td class="num">66.0%</td><td class="num">70.7%</td><td class="num">0.447</td><td class="num">0.426</td><td class="num">74.3%</td></tr>
         </tbody>
       </table>
 
-      <h3>Selective Routing Simulator (System-1 vs System-2 Escalation)</h3>
-      <p>
-        Use SysOne's calibrated confidence to handle high-confidence decisions locally (~280 ms) and escalate only the uncertain tail to <code>Qwen4-35B-A3B</code> (real <code>MNLI</code> risk-coverage curve):
-      </p>
-      <div class="temp-ctrl">
-        <span>Handled by SysOne (System-1):</span>
-        <input type="range" id="covSlider" min="50" max="100" step="5" value="50" oninput="updateRoutingSim(this.value)" />
-        <span id="covVal">50%</span>
-      </div>
-      <div class="facts" style="margin-top:12px;padding-top:16px">
-        <div>
-          <div class="fact-val" id="simAcc">87.5%</div>
-          <div class="fact-lbl">Blended System Accuracy</div>
-        </div>
-        <div>
-          <div class="fact-val" id="simLat">684 ms</div>
-          <div class="fact-lbl">Blended p50 Latency</div>
-        </div>
-        <div>
-          <div class="fact-val" id="simSaved">50%</div>
-          <div class="fact-lbl">35B-A3B Calls Avoided</div>
-        </div>
-        <div>
-          <div class="fact-val" id="simS1Acc">90.0%</div>
-          <div class="fact-lbl">SysOne Acc on Handled</div>
-        </div>
-      </div>
-
-      <h3>Quickstart &amp; Exported Artifacts</h3>
-      <p>
-        Lightweight artifacts: <a href="https://huggingface.co/mhdi-kr/sysone-qwen3.5-0.8b-head" target="_blank" rel="noopener">head.safetensors (HF) ↗</a> · <a href="sysone_head.onnx" download>sysone_head.onnx (2.0 MB, WebGPU/WASM) ↓</a>
-      </p>
-      <pre>from huggingface_hub import snapshot_download
-from transformers import AutoTokenizer
-from sysone import SysOneForDecision
-
-head_dir = snapshot_download("mhdi-kr/sysone-qwen3.5-0.8b-head")
-tok = AutoTokenizer.from_pretrained("Qwen/Qwen3.5-0.8B", trust_remote_code=True)
-model = SysOneForDecision.from_pretrained_qwen("Qwen/Qwen3.5-0.8B", tokenizer=tok, head_dir=head_dir)</pre>
+      <h3>Adapt to Your Own Domain in 1 Command</h3>
+      <pre>uv run sysone-adapt --data examples/domain_template.jsonl --student-model Qwen/Qwen3.5-0.8B --output-dir my_domain
+uv run sysone-serve --model Qwen/Qwen3.5-0.8B --head-dir my_domain/model --port 8765</pre>
     </section>
 
     <footer>
       <span>SysOne · Open-source System-One decision head</span>
-      <a href="https://huggingface.co/mhdi-kr/sysone-qwen3.5-0.8b-head" target="_blank" rel="noopener">mhdi-kr/sysone-qwen3.5-0.8b-head ↗</a>
+      <span>
+        <a href="https://github.com/Mhdi-kr/sysone" target="_blank" rel="noopener">GitHub ↗</a> ·
+        <a href="https://huggingface.co/mhdi-kr/sysone-qwen3.5-2b-head" target="_blank" rel="noopener">Hugging Face ↗</a> ·
+        <a href="sysone_head.onnx" download>sysone_head.onnx (2 MB) ↓</a>
+      </span>
     </footer>
   </main>
 
-  <script>
-    const PRESETS = {
+  <script type="module">
+    const EXAMPLES = {
       support: {
+        title: "Support Ticket",
+        desc: "Route team + urgency + frustration",
         state: "Customer message: My running shoes arrived in the wrong size and I have a marathon tomorrow morning! Can you overnight a size 10 or refund me immediately?",
         questions: [
           { name: "ticket_routing", type: "choice", instructions: "Which team should handle this ticket?", criteria: "support: General inquiries\nlogistics: Returns, exchanges, shipping\nbilling: Refunds or charges" },
           { name: "is_urgent", type: "noul", instructions: "Does this require immediate escalation?", criteria: "" },
           { name: "frustration", type: "score", instructions: "Rate customer frustration level.", criteria: "low\nmedium\nhigh\ncritical" }
         ],
-        recordedLogits: {
-          ticket_routing: { support: 0.42, logistics: 1.18, billing: 0.15 },
-          is_urgent: 3.12,
-          frustration: { low: -0.95, medium: -0.10, high: 0.72, critical: 0.45 }
+        recorded: {
+          ticket_routing: { type: "choice", choice: "logistics", probabilities: { logistics: 0.72, support: 0.19, billing: 0.09 } },
+          is_urgent: { type: "noul", noul: 0.96, value: true },
+          frustration: { type: "score", score: 0.74, selected_level: "high", probabilities: { low: 0.04, medium: 0.14, high: 0.48, critical: 0.34 } }
         }
       },
       science: {
+        title: "ARC Science QA",
+        desc: "4-way multiple-choice reasoning",
         state: "Question: Which property of a mineral can be determined just by looking at it?",
         questions: [
           { name: "answer", type: "choice", instructions: "Select the single correct answer.", criteria: "luster\nmass\nweight\nhardness" }
         ],
-        recordedLogits: {
-          answer: { luster: 1.94, mass: -0.45, weight: -0.62, hardness: -0.18 }
+        recorded: {
+          answer: { type: "choice", choice: "luster", probabilities: { luster: 0.84, hardness: 0.07, mass: 0.05, weight: 0.04 } }
         }
       },
       moderation: {
+        title: "Safety Guardrail",
+        desc: "PII + harassment + risk score",
         state: "User post: Hey, here is my SSN 123-45-6789 and my visa card number so you can verify my account quickly.",
         questions: [
           { name: "contains_pii", type: "noul", instructions: "Does this contain sensitive PII?", criteria: "" },
           { name: "is_harassment", type: "noul", instructions: "Does this contain hate speech or harassment?", criteria: "" },
           { name: "privacy_risk", type: "score", instructions: "Rate privacy risk severity.", criteria: "safe\nlow\nmedium\nhigh" }
         ],
-        recordedLogits: {
-          contains_pii: 2.85,
-          is_harassment: -1.92,
-          privacy_risk: { safe: -1.40, low: -0.65, medium: 0.28, high: 1.54 }
+        recorded: {
+          contains_pii: { type: "noul", noul: 0.97, value: true },
+          is_harassment: { type: "noul", noul: 0.08, value: false },
+          privacy_risk: { type: "score", score: 0.89, selected_level: "high", probabilities: { safe: 0.02, low: 0.05, medium: 0.18, high: 0.75 } }
         }
       },
       code: {
+        title: "Code Review",
+        desc: "SQLi fix check + PR action",
         state: "Diff:\n- query = f'SELECT * FROM users WHERE email = \"{email}\"'\n+ cursor.execute('SELECT * FROM users WHERE email = %s', (email,))",
         questions: [
           { name: "fixes_sqli", type: "noul", instructions: "Does this fix a SQL injection vulnerability?", criteria: "" },
           { name: "action", type: "choice", instructions: "Review decision?", criteria: "approve\nrequest_changes\nneeds_context" }
         ],
-        recordedLogits: {
-          fixes_sqli: 2.64,
-          action: { approve: 1.72, request_changes: -0.88, needs_context: -0.31 }
+        recorded: {
+          fixes_sqli: { type: "noul", noul: 0.94, value: true },
+          action: { type: "choice", choice: "approve", probabilities: { approve: 0.86, needs_context: 0.09, request_changes: 0.05 } }
         }
       }
     };
 
-    let mode = "static";
-    let currentPreset = "support";
+    const BROWSER_MODEL_ID = "onnx-community/Qwen2.5-0.5B-Instruct";
+    const RING_CIRC = 2 * Math.PI * 22;
+
+    let runtimeMode = "browser";
+    let browserDevice = "wasm";
+    let browserHwLabel = "WASM (CPU)";
+    let browserTokenizer = null;
+    let browserModel = null;
+    let browserYesId = null;
+    let browserNoId = null;
     let questions = [];
-    let lastLiveResponse = null;
-    let temperature = 0.79;
+    let temperature = 1.0;
 
-    function setMode(m) {
-      mode = m;
-      document.getElementById("modeStaticBtn").classList.toggle("active", m === "static");
-      document.getElementById("modeLiveBtn").classList.toggle("active", m === "live");
-      document.getElementById("endpointUrl").style.display = m === "live" ? "inline-block" : "none";
-      if (m === "static") renderStatic();
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
-    function loadPreset(key) {
-      currentPreset = key;
-      document.querySelectorAll("[data-preset]").forEach(b => b.classList.toggle("active", b.dataset.preset === key));
-      const p = PRESETS[key];
-      document.getElementById("stateInput").value = p.state;
-      questions = JSON.parse(JSON.stringify(p.questions));
+    function drawResultsInto(container, results) {
+      container.innerHTML = "";
+      Object.entries(results).forEach(([name, r]) => {
+        const row = document.createElement("div");
+        row.className = "res-row";
+        if (r.type === "choice") {
+          const bars = Object.entries(r.probabilities).map(([opt, p]) => {
+            const win = opt === r.choice;
+            return `<div class="bar-item">
+              <div class="bar-lbl ${win ? "win" : ""}"><span>${esc(opt)}</span><span class="pct">${(p * 100).toFixed(1)}%</span></div>
+              <div class="track"><div class="fill ${win ? "" : "dim"}" style="width:${(p * 100).toFixed(1)}%"></div></div>
+            </div>`;
+          }).join("");
+          row.innerHTML = `<div class="res-head"><div><span class="res-name">${esc(name)}</span><span class="res-type">choice</span></div><div class="res-val">${esc(r.choice)}</div></div>${bars}`;
+        } else if (r.type === "noul") {
+          const pct = (r.noul * 100).toFixed(1);
+          row.innerHTML = `<div class="res-head"><div><span class="res-name">${esc(name)}</span><span class="res-type">noul</span></div><div class="res-val ${r.value ? "yes" : "no"}">${r.value ? "Yes" : "No"} · ${pct}%</div></div>
+            <div class="track"><div class="fill ${r.value ? "yes" : "no"}" style="width:${pct}%"></div></div>`;
+        } else if (r.type === "score") {
+          const bars = Object.entries(r.probabilities).map(([lvl, p]) => {
+            const win = lvl === r.selected_level;
+            return `<div class="bar-item">
+              <div class="bar-lbl ${win ? "win" : ""}"><span>${esc(lvl)}</span><span class="pct">${(p * 100).toFixed(1)}%</span></div>
+              <div class="track"><div class="fill ${win ? "" : "dim"}" style="width:${(p * 100).toFixed(1)}%"></div></div>
+            </div>`;
+          }).join("");
+          row.innerHTML = `<div class="res-head"><div><span class="res-name">${esc(name)}</span><span class="res-type">score</span></div><div class="res-val score">${r.score.toFixed(2)}</div></div>${bars}`;
+        }
+        container.appendChild(row);
+      });
+    }
+
+    // Section 2: Read-Only Recorded Outputs
+    window.showRecorded = function(key) {
+      document.querySelectorAll(".ro-tab").forEach(b => b.classList.toggle("active", b.dataset.ro === key));
+      const ex = EXAMPLES[key];
+      document.getElementById("roState").textContent = ex.state;
+      drawResultsInto(document.getElementById("roResults"), ex.recorded);
+    };
+
+    // Detect Browser Hardware (WebGPU vs WASM)
+    async function detectBrowserHardware() {
+      const cores = navigator.hardwareConcurrency || "?";
+      if (navigator.gpu) {
+        try {
+          const adapter = await navigator.gpu.requestAdapter();
+          if (adapter) {
+            browserDevice = "webgpu";
+            const info = adapter.info || {};
+            const gpuName = [info.vendor, info.architecture].filter(Boolean).join(" ") || "GPU";
+            browserHwLabel = `Hardware: WebGPU (${gpuName})`;
+            updateHwBadge();
+            return;
+          }
+        } catch {}
+      }
+      browserDevice = "wasm";
+      browserHwLabel = `Hardware: WASM CPU (${cores} threads)`;
+      updateHwBadge();
+    }
+
+    async function updateHwBadge() {
+      const dot = document.getElementById("hwDot");
+      const txt = document.getElementById("hwText");
+      if (runtimeMode === "browser") {
+        dot.classList.toggle("warn", !browserModel);
+        txt.textContent = `${browserHwLabel} · ${browserModel ? "Model Ready" : "Not Downloaded"}`;
+      } else {
+        const url = document.getElementById("apiEndpoint").value.replace(/\/+$/, "");
+        try {
+          const r = await fetch(`${url}/health`);
+          const d = await r.json();
+          dot.classList.remove("warn");
+          txt.textContent = `Server Hardware: ${String(d.device).toUpperCase()} · ${d.model_name}`;
+        } catch {
+          dot.classList.add("warn");
+          txt.textContent = `Server offline at ${url} (run: uv run sysone-serve)`;
+        }
+      }
+    }
+
+    window.setRuntimeMode = function(m) {
+      runtimeMode = m;
+      document.getElementById("btnModeBrowser").classList.toggle("active", m === "browser");
+      document.getElementById("btnModeApi").classList.toggle("active", m === "api");
+      document.getElementById("apiEndpoint").style.display = m === "api" ? "inline-block" : "none";
+      document.getElementById("browserLoader").style.display = m === "browser" ? "flex" : "none";
+      updateHwBadge();
+    };
+
+    function setRingProgress(pct) {
+      const clamped = Math.max(0, Math.min(100, pct));
+      document.getElementById("ringFg").style.strokeDashoffset = String(RING_CIRC * (1 - clamped / 100));
+      document.getElementById("ringPct").textContent = `${Math.round(clamped)}%`;
+    }
+
+    window.loadBrowserModel = async function() {
+      const btn = document.getElementById("loadModelBtn");
+      btn.disabled = true;
+      btn.textContent = "Downloading...";
+      document.getElementById("loaderTitle").textContent = `Downloading ${BROWSER_MODEL_ID}...`;
+      const fileProgress = {};
+
+      try {
+        const { AutoTokenizer, AutoModelForCausalLM, env } = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3");
+        env.allowLocalModels = false;
+
+        const onProgress = (info) => {
+          if (info.status === "progress" && info.file) {
+            fileProgress[info.file] = { loaded: info.loaded || 0, total: info.total || 1 };
+            let totL = 0, totT = 0;
+            Object.values(fileProgress).forEach(v => { totL += v.loaded; totT += v.total; });
+            const pct = totT > 0 ? (totL / totT) * 100 : (info.progress || 0);
+            setRingProgress(pct);
+            const mbL = (totL / 1e6).toFixed(1), mbT = (totT / 1e6).toFixed(1);
+            document.getElementById("loaderSub").textContent = `${info.file} · ${mbL} / ${mbT} MB (${browserHwLabel})`;
+          }
+        };
+
+        browserTokenizer = await AutoTokenizer.from_pretrained(BROWSER_MODEL_ID, { progress_callback: onProgress });
+        browserModel = await AutoModelForCausalLM.from_pretrained(BROWSER_MODEL_ID, {
+          dtype: "q4",
+          device: browserDevice,
+          progress_callback: onProgress,
+        });
+
+        browserYesId = Number(browserTokenizer.encode("Yes", { add_special_tokens: false })[0]);
+        browserNoId = Number(browserTokenizer.encode("No", { add_special_tokens: false })[0]);
+
+        setRingProgress(100);
+        document.getElementById("ringFg").style.stroke = "var(--green)";
+        document.getElementById("loaderTitle").textContent = `Loaded ${BROWSER_MODEL_ID} (INT4)`;
+        document.getElementById("loaderSub").textContent = `Running 100% locally in your browser · ${browserHwLabel}`;
+        btn.textContent = "Ready ✓";
+        updateHwBadge();
+      } catch (err) {
+        document.getElementById("loaderTitle").textContent = "Browser load failed";
+        document.getElementById("loaderSub").textContent = String(err.message || err);
+        btn.disabled = false;
+        btn.textContent = "Retry Download";
+      }
+    };
+
+    // Selectable Example Cards at bottom of Demo
+    function buildExampleCards() {
+      const wrap = document.getElementById("exampleCards");
+      wrap.innerHTML = "";
+      Object.entries(EXAMPLES).forEach(([key, ex]) => {
+        const btn = document.createElement("button");
+        btn.className = "ex-card";
+        btn.dataset.ex = key;
+        btn.innerHTML = `<div class="ex-card-title">${esc(ex.title)}</div><div class="ex-card-sub">${esc(ex.desc)}</div>`;
+        btn.onclick = () => fillDemoExample(key);
+        wrap.appendChild(btn);
+      });
+    }
+
+    window.fillDemoExample = function(key) {
+      document.querySelectorAll(".ex-card").forEach(c => c.classList.toggle("active", c.dataset.ex === key));
+      const ex = EXAMPLES[key];
+      document.getElementById("stateInput").value = ex.state;
+      questions = JSON.parse(JSON.stringify(ex.questions));
       renderQuestions();
-      if (mode === "static") renderStatic();
-    }
+    };
 
-    function addQuestion(type) {
+    window.addQuestion = function(type) {
       const i = questions.length + 1;
       const d = {
         choice: { name: `choice_${i}`, type: "choice", instructions: "Select the best option.", criteria: "option_a\noption_b\noption_c" },
@@ -677,35 +813,33 @@ model = SysOneForDecision.from_pretrained_qwen("Qwen/Qwen3.5-0.8B", tokenizer=to
       };
       questions.push(d[type]);
       renderQuestions();
-    }
+    };
 
-    function removeQuestion(idx) {
+    window.removeQuestion = function(idx) {
       questions.splice(idx, 1);
       renderQuestions();
-    }
+    };
 
-    function shuffleChoices() {
+    window.shuffleChoices = function() {
       questions.forEach(q => {
         if (q.type === "choice") {
           const lines = q.criteria.split("\n").map(s => s.trim()).filter(Boolean);
           if (lines.length < 2) return;
           const prev = lines.join("\n");
-          for (let tries = 0; tries < 8; tries++) {
+          for (let t = 0; t < 8; t++) {
             for (let i = lines.length - 1; i > 0; i--) {
               const j = Math.floor(Math.random() * (i + 1));
               [lines[i], lines[j]] = [lines[j], lines[i]];
             }
             if (lines.join("\n") !== prev) break;
           }
-          if (lines.join("\n") === prev) {
-            lines.push(lines.shift());
-          }
+          if (lines.join("\n") === prev) lines.push(lines.shift());
           q.criteria = lines.join("\n");
         }
       });
       renderQuestions();
-      runDecide();
-    }
+      if ((runtimeMode === "browser" && browserModel) || runtimeMode === "api") runDecide();
+    };
 
     function renderQuestions() {
       const list = document.getElementById("questionList");
@@ -715,17 +849,23 @@ model = SysOneForDecision.from_pretrained_qwen("Qwen/Qwen3.5-0.8B", tokenizer=to
         row.className = "q-row";
         row.innerHTML = `
           <div class="q-top">
-            <input class="q-name" value="${esc(q.name)}" oninput="questions[${idx}].name = this.value" />
-            <select onchange="questions[${idx}].type = this.value; renderQuestions()">
+            <input class="q-name" value="${esc(q.name)}" />
+            <select>
               <option value="choice" ${q.type === "choice" ? "selected" : ""}>choice</option>
               <option value="score" ${q.type === "score" ? "selected" : ""}>score</option>
               <option value="noul" ${q.type === "noul" ? "selected" : ""}>noul</option>
             </select>
-            <button class="rm-btn" onclick="removeQuestion(${idx})">×</button>
+            <button class="rm-btn">×</button>
           </div>
-          <input value="${esc(q.instructions)}" oninput="questions[${idx}].instructions = this.value" />
-          ${q.type !== "noul" ? `<textarea class="q-opts" oninput="questions[${idx}].criteria = this.value">${esc(q.criteria)}</textarea>` : ""}
+          <input class="q-inst" value="${esc(q.instructions)}" placeholder="Instructions..." />
+          ${q.type !== "noul" ? `<textarea class="q-opts">${esc(q.criteria)}</textarea>` : ""}
         `;
+        row.querySelector(".q-name").oninput = e => { questions[idx].name = e.target.value; };
+        row.querySelector("select").onchange = e => { questions[idx].type = e.target.value; renderQuestions(); };
+        row.querySelector(".rm-btn").onclick = () => window.removeQuestion(idx);
+        row.querySelector(".q-inst").oninput = e => { questions[idx].instructions = e.target.value; };
+        const ta = row.querySelector(".q-opts");
+        if (ta) ta.oninput = e => { questions[idx].criteria = e.target.value; };
         list.appendChild(row);
       });
     }
@@ -734,10 +874,7 @@ model = SysOneForDecision.from_pretrained_qwen("Qwen/Qwen3.5-0.8B", tokenizer=to
       const lines = raw.split("\n").map(s => s.trim()).filter(Boolean);
       if (lines.length && lines.every(l => l.includes(":"))) {
         const obj = {};
-        lines.forEach(l => {
-          const i = l.indexOf(":");
-          obj[l.slice(0, i).trim()] = l.slice(i + 1).trim();
-        });
+        lines.forEach(l => { const i = l.indexOf(":"); obj[l.slice(0, i).trim()] = l.slice(i + 1).trim(); });
         return obj;
       }
       return lines;
@@ -754,97 +891,96 @@ model = SysOneForDecision.from_pretrained_qwen("Qwen/Qwen3.5-0.8B", tokenizer=to
       return { state: document.getElementById("stateInput").value, questions: qMap };
     }
 
-    function softmaxMap(logitMap, tau) {
-      const entries = Object.entries(logitMap);
-      const maxV = Math.max(...entries.map(([, v]) => v / tau));
-      const exps = entries.map(([k, v]) => [k, Math.exp(v / tau - maxV)]);
-      const sum = exps.reduce((a, [, e]) => a + e, 0);
-      const out = {};
-      exps.forEach(([k, e]) => out[k] = e / sum);
-      return out;
-    }
-
-    function onTempChange(val) {
+    window.onTempChange = function(val) {
       temperature = parseFloat(val);
       document.getElementById("tempVal").textContent = temperature.toFixed(2);
-      if (mode === "static") renderStatic();
+    };
+
+    async function scoreBranchInBrowser(promptText) {
+      const inputs = await browserTokenizer(promptText);
+      const out = await browserModel(inputs);
+      const logits = out.logits;
+      const [, seqLen, vocabSize] = logits.dims;
+      const offset = (seqLen - 1) * vocabSize;
+      const yesLogit = logits.data[offset + browserYesId];
+      const noLogit = logits.data[offset + browserNoId];
+      return yesLogit - noLogit;
     }
 
-    function stableTextScore(str) {
-      let h = 2166136261;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return ((h >>> 0) % 200) / 100 - 1.0; // deterministic [-1, +1], independent of list order
+    function softmaxArr(arr, tau) {
+      const maxV = Math.max(...arr.map(v => v / tau));
+      const exps = arr.map(v => Math.exp(v / tau - maxV));
+      const sum = exps.reduce((a, b) => a + b, 0);
+      return exps.map(e => e / sum);
     }
 
-    function renderStatic() {
-      const p = PRESETS[currentPreset];
-      const results = {};
-      let branches = 0;
-      let usedFallback = false;
+    window.runDecide = async function() {
+      const btn = document.getElementById("runBtn");
+      const container = document.getElementById("resultsContainer");
 
-      questions.forEach(q => {
-        const key = q.name;
-        const rec = p.recordedLogits[key];
-        if (q.type === "choice") {
-          const crit = parseCriteria(q.criteria);
-          const keys = Array.isArray(crit) ? crit : Object.keys(crit);
-          branches += keys.length;
-          const lmap = {};
-          keys.forEach(k => {
-            if (rec && rec[k] !== undefined) {
-              lmap[k] = rec[k];
-            } else {
-              usedFallback = true;
-              lmap[k] = stableTextScore(k);
-            }
-          });
-          const probs = softmaxMap(lmap, temperature);
-          const winner = Object.entries(probs).sort((a, b) => b[1] - a[1])[0][0];
-          results[key] = { type: "choice", choice: winner, probabilities: probs };
-        } else if (q.type === "noul") {
-          branches += 1;
-          const logit = typeof rec === "number" ? rec : (usedFallback = true, stableTextScore(q.instructions || key));
-          const prob = 1 / (1 + Math.exp(-logit / temperature));
-          results[key] = { type: "noul", noul: prob, value: prob >= 0.5 };
-        } else if (q.type === "score") {
-          const crit = parseCriteria(q.criteria);
-          const keys = Array.isArray(crit) ? crit : Object.keys(crit);
-          branches += keys.length;
-          const lmap = {};
-          keys.forEach(k => {
-            if (rec && rec[k] !== undefined) {
-              lmap[k] = rec[k];
-            } else {
-              usedFallback = true;
-              lmap[k] = stableTextScore(k);
-            }
-          });
-          const probs = softmaxMap(lmap, temperature);
-          let expScore = 0;
-          keys.forEach((k, i) => expScore += probs[k] * (i / Math.max(keys.length - 1, 1)));
-          const winner = Object.entries(probs).sort((a, b) => b[1] - a[1])[0][0];
-          results[key] = { type: "score", score: expScore, selected_level: winner, probabilities: probs };
+      if (runtimeMode === "browser") {
+        if (!browserModel) {
+          container.innerHTML = `<p style="color:var(--amber)">Click <strong>Download &amp; Load</strong> above to run real inference in your browser (or switch to <strong>Live Local API</strong>).</p>`;
+          return;
         }
-      });
+        btn.disabled = true;
+        btn.textContent = "Scoring...";
+        const t0 = performance.now();
+        try {
+          const state = document.getElementById("stateInput").value.trim();
+          const results = {};
+          let branches = 0;
 
-      document.getElementById("metaText").textContent = usedFallback
-        ? `Static preview (switch to Live API for custom prompts) · ${branches} branches`
-        : `Static preview · 1 prefill · ${branches} branches`;
-      drawResults(results);
-    }
-
-    async function runDecide() {
-      if (mode === "static") {
-        renderStatic();
+          for (const q of questions) {
+            const key = q.name.trim() || "q";
+            if (q.type === "noul") {
+              branches += 1;
+              const prompt = `${state}\nQuestion: ${q.instructions}\nAnswer Yes or No.\nAnswer:`;
+              const diff = await scoreBranchInBrowser(prompt);
+              const prob = 1 / (1 + Math.exp(-diff / temperature));
+              results[key] = { type: "noul", noul: prob, value: prob >= 0.5 };
+            } else {
+              const crit = parseCriteria(q.criteria);
+              const entries = Array.isArray(crit) ? crit.map(x => [x, x]) : Object.entries(crit);
+              branches += entries.length;
+              const rawLogits = [];
+              for (const [lbl, desc] of entries) {
+                const suffix = q.type === "score"
+                  ? "\nDoes this rating best match the context? Answer Yes or No.\nAnswer:"
+                  : "\nIs this option the single best answer? Answer Yes or No.\nAnswer:";
+                const optLine = desc !== lbl ? `Option (${lbl}): ${desc}` : `Option: ${lbl}`;
+                const prompt = `${state}\nQuestion: ${q.instructions}\n${optLine}${suffix}`;
+                rawLogits.push(await scoreBranchInBrowser(prompt));
+              }
+              const probs = softmaxArr(rawLogits, temperature);
+              const probMap = {};
+              entries.forEach(([lbl], i) => { probMap[lbl] = probs[i]; });
+              const winIdx = probs.indexOf(Math.max(...probs));
+              if (q.type === "choice") {
+                results[key] = { type: "choice", choice: entries[winIdx][0], probabilities: probMap };
+              } else {
+                let expScore = 0;
+                probs.forEach((p, i) => { expScore += p * (i / Math.max(probs.length - 1, 1)); });
+                results[key] = { type: "score", score: expScore, selected_level: entries[winIdx][0], probabilities: probMap };
+              }
+            }
+          }
+          const ms = performance.now() - t0;
+          document.getElementById("metaText").textContent = `In-Browser (${browserDevice.toUpperCase()}) · ${ms.toFixed(0)} ms · ${branches} branches`;
+          drawResultsInto(container, results);
+        } catch (err) {
+          container.innerHTML = `<div style="color:var(--rose)">Browser inference error: ${esc(err.message || err)}</div>`;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Decide";
+        }
         return;
       }
-      const btn = document.getElementById("runBtn");
+
+      // Live Local API Mode
       btn.disabled = true;
       btn.textContent = "Scoring...";
-      const url = document.getElementById("endpointUrl").value.replace(/\/+$/, "");
+      const url = document.getElementById("apiEndpoint").value.replace(/\/+$/, "");
       try {
         const res = await fetch(`${url}/v1/decide`, {
           method: "POST",
@@ -853,95 +989,29 @@ model = SysOneForDecision.from_pretrained_qwen("Qwen/Qwen3.5-0.8B", tokenizer=to
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "API error");
-        lastLiveResponse = data;
         document.getElementById("metaText").textContent =
           `Live API · ${data.latency_ms.toFixed(0)} ms · ${data.prefill_count} prefill · ${data.num_total_branches} branches`;
-        drawResults(data.results);
+        drawResultsInto(container, data.results);
+        updateHwBadge();
       } catch (err) {
-        document.getElementById("resultsContainer").innerHTML =
-          `<div style="color:var(--rose)">Could not reach ${esc(url)}/v1/decide: ${esc(err.message)}</div>`;
+        container.innerHTML = `<div style="color:var(--rose)">Could not reach ${esc(url)}/v1/decide (${esc(err.message)}). Run <code>uv run sysone-serve</code> locally.</div>`;
       } finally {
         btn.disabled = false;
         btn.textContent = "Decide";
       }
-    }
+    };
 
-    function drawResults(results) {
-      const container = document.getElementById("resultsContainer");
-      container.innerHTML = "";
-      Object.entries(results).forEach(([name, r]) => {
-        const row = document.createElement("div");
-        row.className = "res-row";
-        if (r.type === "choice") {
-          const bars = Object.entries(r.probabilities).map(([opt, p]) => {
-            const win = opt === r.choice;
-            return `
-              <div class="bar-item">
-                <div class="bar-lbl ${win ? "win" : ""}"><span>${esc(opt)}</span><span class="pct">${(p * 100).toFixed(1)}%</span></div>
-                <div class="track"><div class="fill ${win ? "" : "dim"}" style="width:${(p * 100).toFixed(1)}%"></div></div>
-              </div>`;
-          }).join("");
-          row.innerHTML = `<div class="res-head"><div><span class="res-name">${esc(name)}</span><span class="res-type">choice</span></div><div class="res-val">${esc(r.choice)}</div></div>${bars}`;
-        } else if (r.type === "noul") {
-          const pct = (r.noul * 100).toFixed(1);
-          row.innerHTML = `<div class="res-head"><div><span class="res-name">${esc(name)}</span><span class="res-type">noul</span></div><div class="res-val ${r.value ? "yes" : "no"}">${r.value ? "Yes" : "No"} · ${pct}%</div></div><div class="track"><div class="fill ${r.value ? "yes" : "no"}" style="width:${pct}%"></div></div>`;
-        } else if (r.type === "score") {
-          const bars = Object.entries(r.probabilities).map(([lvl, p]) => {
-            const win = lvl === r.selected_level;
-            return `
-              <div class="bar-item">
-                <div class="bar-lbl ${win ? "win" : ""}"><span>${esc(lvl)}</span><span class="pct">${(p * 100).toFixed(1)}%</span></div>
-                <div class="track"><div class="fill ${win ? "" : "dim"}" style="width:${(p * 100).toFixed(1)}%"></div></div>
-              </div>`;
-          }).join("");
-          row.innerHTML = `<div class="res-head"><div><span class="res-name">${esc(name)}</span><span class="res-type">score</span></div><div class="res-val score">${r.score.toFixed(2)}</div></div>${bars}`;
-        }
-        container.appendChild(row);
-      });
-    }
-
-    function copyCurl() {
-      const url = document.getElementById("endpointUrl").value.replace(/\/+$/, "");
+    window.copyCurl = function() {
+      const url = document.getElementById("apiEndpoint").value.replace(/\/+$/, "");
       navigator.clipboard.writeText(
         `curl -s ${url}/v1/decide -H "Content-Type: application/json" -d '${JSON.stringify(buildPayload())}'`
       );
-    }
+    };
 
-    function esc(s) {
-      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-
-    // Selective Routing Simulator (interpolates real MNLI v2 risk-coverage points)
-    const MNLI_CURVE = [
-      { cov: 50, s1Acc: 90.0 },
-      { cov: 70, s1Acc: 78.6 },
-      { cov: 85, s1Acc: 76.5 },
-      { cov: 100, s1Acc: 70.0 }
-    ];
-    function updateRoutingSim(val) {
-      const cov = parseFloat(val);
-      document.getElementById("covVal").textContent = `${cov}%`;
-      let s1Acc = 70.0;
-      for (let i = 0; i < MNLI_CURVE.length - 1; i++) {
-        const a = MNLI_CURVE[i], b = MNLI_CURVE[i + 1];
-        if (cov >= a.cov && cov <= b.cov) {
-          const t = (cov - a.cov) / (b.cov - a.cov);
-          s1Acc = a.s1Acc + t * (b.s1Acc - a.s1Acc);
-          break;
-        }
-      }
-      const frac = cov / 100;
-      const teacherAcc = 85.0;
-      const blendedAcc = frac * s1Acc + (1 - frac) * teacherAcc;
-      const blendedLat = frac * 275 + (1 - frac) * 1094;
-      document.getElementById("simAcc").textContent = `${blendedAcc.toFixed(1)}%`;
-      document.getElementById("simLat").textContent = `${Math.round(blendedLat)} ms`;
-      document.getElementById("simSaved").textContent = `${cov}%`;
-      document.getElementById("simS1Acc").textContent = `${s1Acc.toFixed(1)}%`;
-    }
-
-    loadPreset("support");
-    updateRoutingSim(50);
+    showRecorded("support");
+    buildExampleCards();
+    fillDemoExample("support");
+    detectBrowserHardware();
   </script>
 </body>
 </html>
