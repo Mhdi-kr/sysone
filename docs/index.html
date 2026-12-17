@@ -198,9 +198,10 @@
       display: grid; place-items: center;
       font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--ink-1);
     }
-    .loader-info { flex: 1; min-width: 200px; }
+    .loader-info { flex: 1; min-width: 220px; }
+    .loader-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
     .loader-title { font-weight: 600; font-size: 14px; color: var(--ink-1); }
-    .loader-sub { font-family: var(--mono); font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+    .loader-sub { font-family: var(--mono); font-size: 12px; color: var(--ink-3); margin-top: 4px; }
 
     .compat-alert {
       display: flex;
@@ -435,17 +436,7 @@
         Run real inference on custom prompts <strong>100% inside your browser</strong> (WebGPU / WASM via Transformers.js) — no server required.
       </p>
 
-      <div class="runtime-bar">
-        <div class="mode-group">
-          <span class="mode-btn active" style="cursor:default">In-Browser (WebGPU / WASM)</span>
-        </div>
-        <div class="hw-badge" id="hwBadge">
-          <span class="hw-dot" id="hwDot"></span>
-          <span id="hwText">Detecting hardware...</span>
-        </div>
-      </div>
-
-      <!-- Browser Model Download Bar with Circular Progress -->
+      <!-- Unified Browser Model Downloader + Hardware Status -->
       <div class="loader-row" id="browserLoader">
         <div class="ring-wrap">
           <svg viewBox="0 0 52 52">
@@ -455,7 +446,13 @@
           <div class="ring-pct" id="ringPct">0%</div>
         </div>
         <div class="loader-info">
-          <div class="loader-title" id="loaderTitle">In-Browser Model Not Loaded</div>
+          <div class="loader-top">
+            <span class="loader-title" id="loaderTitle">In-Browser Model Not Loaded</span>
+            <span class="hw-badge" id="hwBadge">
+              <span class="hw-dot" id="hwDot"></span>
+              <span id="hwText">Detecting hardware...</span>
+            </span>
+          </div>
           <div class="loader-sub" id="loaderSub">onnx-community/Qwen2.5-0.5B-Instruct (INT4 · ~350 MB, cached locally in browser)</div>
         </div>
         <button class="run-btn" id="loadModelBtn" onclick="loadBrowserModel()">Download &amp; Load</button>
@@ -738,7 +735,9 @@ uv run sysone-serve --model Qwen/Qwen3.5-0.8B --head-dir my_domain/model --port 
           if (adapter) {
             browserDevice = "webgpu";
             const info = adapter.info || {};
-            const gpuName = [info.vendor, info.architecture].filter(Boolean).join(" ") || "GPU";
+            const parts = [info.vendor, info.architecture].filter(Boolean);
+            const dedup = parts.filter((v, i) => parts.findIndex(x => x.toLowerCase() === v.toLowerCase()) === i);
+            const gpuName = dedup.map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(" ") || "GPU";
             browserHwLabel = `Hardware: WebGPU (${gpuName})`;
             if (isMobile || lowMem) {
               compatIssue = {
