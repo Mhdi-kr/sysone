@@ -427,18 +427,16 @@
       </div>
     </section>
 
-    <!-- 3. INTERACTIVE LIVE DEMO (BROWSER WEBGPU/WASM OR LIVE API) -->
+    <!-- 3. INTERACTIVE LIVE DEMO (100% IN-BROWSER WEBGPU / WASM) -->
     <section id="demo">
       <h2>Interactive Demo</h2>
       <p class="sub-caption">
-        Run real inference on custom prompts either <strong>100% inside your browser</strong> (WebGPU / WASM via Transformers.js) or against your local <code>sysone-serve</code> endpoint.
+        Run real inference on custom prompts <strong>100% inside your browser</strong> (WebGPU / WASM via Transformers.js) — no server required.
       </p>
 
       <div class="runtime-bar">
         <div class="mode-group">
-          <button class="mode-btn active" id="btnModeBrowser" onclick="setRuntimeMode('browser')">In-Browser (WebGPU / WASM)</button>
-          <button class="mode-btn" id="btnModeApi" onclick="setRuntimeMode('api')">Live Local API</button>
-          <input id="apiEndpoint" value="http://127.0.0.1:8765" style="display:none;width:230px;padding:6px 10px;font-family:var(--mono);font-size:12px" />
+          <span class="mode-btn active" style="cursor:default">In-Browser (WebGPU / WASM)</span>
         </div>
         <div class="hw-badge" id="hwBadge">
           <span class="hw-dot" id="hwDot"></span>
@@ -486,7 +484,6 @@
         <div>
           <div class="meta-line">
             <span id="metaText">Ready</span>
-            <button class="link-btn" onclick="copyCurl()">Copy curl</button>
           </div>
           <div class="temp-ctrl">
             <span>Temperature τ:</span>
@@ -494,7 +491,7 @@
             <span id="tempVal">1.00</span>
           </div>
           <div id="resultsContainer">
-            <p class="sub-caption">Load the in-browser model (or switch to Live Local API) and press <strong>Decide</strong>.</p>
+            <p class="sub-caption">Click <strong>Download &amp; Load</strong> above and press <strong>Decide</strong> to run inference locally in your browser.</p>
           </div>
         </div>
       </div>
@@ -699,7 +696,7 @@ uv run sysone-serve --model Qwen/Qwen3.5-0.8B --head-dir my_domain/model --port 
 
     function renderCompatAlert() {
       const box = document.getElementById("compatAlert");
-      if (!compatIssue || compatDismissed || runtimeMode !== "browser") {
+      if (!compatIssue || compatDismissed) {
         box.style.display = "none";
         return;
       }
@@ -724,7 +721,7 @@ uv run sysone-serve --model Qwen/Qwen3.5-0.8B --head-dir my_domain/model --port 
         browserHwLabel = "Hardware: Unsupported (No WebAssembly)";
         compatIssue = {
           level: "error",
-          html: "<strong>Browser not supported:</strong> WebAssembly is unavailable, so the in-browser model cannot be downloaded. Use a modern Chrome, Edge, Firefox, or Safari, or switch to <strong>Live Local API</strong>."
+          html: "<strong>Browser not supported:</strong> WebAssembly is unavailable, so the in-browser model cannot be downloaded. Use a modern Chrome, Edge, Firefox, or Safari."
         };
         const btn = document.getElementById("loadModelBtn");
         btn.disabled = true;
@@ -761,41 +758,18 @@ uv run sysone-serve --model Qwen/Qwen3.5-0.8B --head-dir my_domain/model --port 
       browserHwLabel = `Hardware: WASM CPU (${cores} threads)`;
       compatIssue = {
         level: "warn",
-        html: "<strong>Browser compatibility notice:</strong> WebGPU is not available in this browser, so the ~350 MB model will fall back to <strong>WASM CPU</strong> (slower). For GPU acceleration, use Chrome/Edge 113+ or Safari 26+, or switch to <strong>Live Local API</strong>."
+        html: "<strong>Browser compatibility notice:</strong> WebGPU is not available in this browser, so the ~350 MB model will fall back to <strong>WASM CPU</strong> (slower). For GPU acceleration, use Chrome/Edge 113+ or Safari 26+."
       };
       updateHwBadge();
       renderCompatAlert();
     }
 
-    async function updateHwBadge() {
+    function updateHwBadge() {
       const dot = document.getElementById("hwDot");
       const txt = document.getElementById("hwText");
-      if (runtimeMode === "browser") {
-        dot.classList.toggle("warn", !browserModel);
-        txt.textContent = `${browserHwLabel} · ${browserModel ? "Model Ready" : "Not Downloaded"}`;
-      } else {
-        const url = document.getElementById("apiEndpoint").value.replace(/\/+$/, "");
-        try {
-          const r = await fetch(`${url}/health`);
-          const d = await r.json();
-          dot.classList.remove("warn");
-          txt.textContent = `Server Hardware: ${String(d.device).toUpperCase()} · ${d.model_name}`;
-        } catch {
-          dot.classList.add("warn");
-          txt.textContent = `Server offline at ${url} (run: uv run sysone-serve)`;
-        }
-      }
+      dot.classList.toggle("warn", !browserModel);
+      txt.textContent = `${browserHwLabel} · ${browserModel ? "Model Ready" : "Not Downloaded"}`;
     }
-
-    window.setRuntimeMode = function(m) {
-      runtimeMode = m;
-      document.getElementById("btnModeBrowser").classList.toggle("active", m === "browser");
-      document.getElementById("btnModeApi").classList.toggle("active", m === "api");
-      document.getElementById("apiEndpoint").style.display = m === "api" ? "inline-block" : "none";
-      document.getElementById("browserLoader").style.display = m === "browser" ? "flex" : "none";
-      updateHwBadge();
-      renderCompatAlert();
-    };
 
     function setRingProgress(pct) {
       const clamped = Math.max(0, Math.min(100, pct));
@@ -906,7 +880,7 @@ uv run sysone-serve --model Qwen/Qwen3.5-0.8B --head-dir my_domain/model --port 
         }
       });
       renderQuestions();
-      if ((runtimeMode === "browser" && browserModel) || runtimeMode === "api") runDecide();
+      if (browserModel) runDecide();
     };
 
     function renderQuestions() {
@@ -986,94 +960,61 @@ uv run sysone-serve --model Qwen/Qwen3.5-0.8B --head-dir my_domain/model --port 
       const btn = document.getElementById("runBtn");
       const container = document.getElementById("resultsContainer");
 
-      if (runtimeMode === "browser") {
-        if (!browserModel) {
-          container.innerHTML = `<p style="color:var(--amber)">Click <strong>Download &amp; Load</strong> above to run real inference in your browser (or switch to <strong>Live Local API</strong>).</p>`;
-          return;
-        }
-        btn.disabled = true;
-        btn.textContent = "Scoring...";
-        const t0 = performance.now();
-        try {
-          const state = document.getElementById("stateInput").value.trim();
-          const results = {};
-          let branches = 0;
-
-          for (const q of questions) {
-            const key = q.name.trim() || "q";
-            if (q.type === "noul") {
-              branches += 1;
-              const prompt = `${state}\nQuestion: ${q.instructions}\nAnswer Yes or No.\nAnswer:`;
-              const diff = await scoreBranchInBrowser(prompt);
-              const prob = 1 / (1 + Math.exp(-diff / temperature));
-              results[key] = { type: "noul", noul: prob, value: prob >= 0.5 };
-            } else {
-              const crit = parseCriteria(q.criteria);
-              const entries = Array.isArray(crit) ? crit.map(x => [x, x]) : Object.entries(crit);
-              branches += entries.length;
-              const rawLogits = [];
-              for (const [lbl, desc] of entries) {
-                const suffix = q.type === "score"
-                  ? "\nDoes this rating best match the context? Answer Yes or No.\nAnswer:"
-                  : "\nIs this option the single best answer? Answer Yes or No.\nAnswer:";
-                const optLine = desc !== lbl ? `Option (${lbl}): ${desc}` : `Option: ${lbl}`;
-                const prompt = `${state}\nQuestion: ${q.instructions}\n${optLine}${suffix}`;
-                rawLogits.push(await scoreBranchInBrowser(prompt));
-              }
-              const probs = softmaxArr(rawLogits, temperature);
-              const probMap = {};
-              entries.forEach(([lbl], i) => { probMap[lbl] = probs[i]; });
-              const winIdx = probs.indexOf(Math.max(...probs));
-              if (q.type === "choice") {
-                results[key] = { type: "choice", choice: entries[winIdx][0], probabilities: probMap };
-              } else {
-                let expScore = 0;
-                probs.forEach((p, i) => { expScore += p * (i / Math.max(probs.length - 1, 1)); });
-                results[key] = { type: "score", score: expScore, selected_level: entries[winIdx][0], probabilities: probMap };
-              }
-            }
-          }
-          const ms = performance.now() - t0;
-          document.getElementById("metaText").textContent = `In-Browser (${browserDevice.toUpperCase()}) · ${ms.toFixed(0)} ms · ${branches} branches`;
-          drawResultsInto(container, results);
-        } catch (err) {
-          container.innerHTML = `<div style="color:var(--rose)">Browser inference error: ${esc(err.message || err)}</div>`;
-        } finally {
-          btn.disabled = false;
-          btn.textContent = "Decide";
-        }
+      if (!browserModel) {
+        container.innerHTML = `<p style="color:var(--amber)">Click <strong>Download &amp; Load</strong> above to run real inference in your browser.</p>`;
         return;
       }
-
-      // Live Local API Mode
       btn.disabled = true;
       btn.textContent = "Scoring...";
-      const url = document.getElementById("apiEndpoint").value.replace(/\/+$/, "");
+      const t0 = performance.now();
       try {
-        const res = await fetch(`${url}/v1/decide`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(buildPayload())
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "API error");
-        document.getElementById("metaText").textContent =
-          `Live API · ${data.latency_ms.toFixed(0)} ms · ${data.prefill_count} prefill · ${data.num_total_branches} branches`;
-        drawResultsInto(container, data.results);
-        updateHwBadge();
+        const state = document.getElementById("stateInput").value.trim();
+        const results = {};
+        let branches = 0;
+
+        for (const q of questions) {
+          const key = q.name.trim() || "q";
+          if (q.type === "noul") {
+            branches += 1;
+            const prompt = `${state}\nQuestion: ${q.instructions}\nAnswer Yes or No.\nAnswer:`;
+            const diff = await scoreBranchInBrowser(prompt);
+            const prob = 1 / (1 + Math.exp(-diff / temperature));
+            results[key] = { type: "noul", noul: prob, value: prob >= 0.5 };
+          } else {
+            const crit = parseCriteria(q.criteria);
+            const entries = Array.isArray(crit) ? crit.map(x => [x, x]) : Object.entries(crit);
+            branches += entries.length;
+            const rawLogits = [];
+            for (const [lbl, desc] of entries) {
+              const suffix = q.type === "score"
+                ? "\nDoes this rating best match the context? Answer Yes or No.\nAnswer:"
+                : "\nIs this option the single best answer? Answer Yes or No.\nAnswer:";
+              const optLine = desc !== lbl ? `Option (${lbl}): ${desc}` : `Option: ${lbl}`;
+              const prompt = `${state}\nQuestion: ${q.instructions}\n${optLine}${suffix}`;
+              rawLogits.push(await scoreBranchInBrowser(prompt));
+            }
+            const probs = softmaxArr(rawLogits, temperature);
+            const probMap = {};
+            entries.forEach(([lbl], i) => { probMap[lbl] = probs[i]; });
+            const winIdx = probs.indexOf(Math.max(...probs));
+            if (q.type === "choice") {
+              results[key] = { type: "choice", choice: entries[winIdx][0], probabilities: probMap };
+            } else {
+              let expScore = 0;
+              probs.forEach((p, i) => { expScore += p * (i / Math.max(probs.length - 1, 1)); });
+              results[key] = { type: "score", score: expScore, selected_level: entries[winIdx][0], probabilities: probMap };
+            }
+          }
+        }
+        const ms = performance.now() - t0;
+        document.getElementById("metaText").textContent = `In-Browser (${browserDevice.toUpperCase()}) · ${ms.toFixed(0)} ms · ${branches} branches`;
+        drawResultsInto(container, results);
       } catch (err) {
-        container.innerHTML = `<div style="color:var(--rose)">Could not reach ${esc(url)}/v1/decide (${esc(err.message)}). Run <code>uv run sysone-serve</code> locally.</div>`;
+        container.innerHTML = `<div style="color:var(--rose)">Browser inference error: ${esc(err.message || err)}</div>`;
       } finally {
         btn.disabled = false;
         btn.textContent = "Decide";
       }
-    };
-
-    window.copyCurl = function() {
-      const url = document.getElementById("apiEndpoint").value.replace(/\/+$/, "");
-      navigator.clipboard.writeText(
-        `curl -s ${url}/v1/decide -H "Content-Type: application/json" -d '${JSON.stringify(buildPayload())}'`
-      );
     };
 
     showRecorded("support");
