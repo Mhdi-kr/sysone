@@ -1,0 +1,36 @@
+[project]
+name = "sysone"
+version = "0.1.0"
+description = "SysOne: Open-source System-One decision head (choice, score, noul) with surgical LLM head replacement, distillation, calibration, and Playground UI."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.2.0",
+    "transformers>=4.45.0",
+    "safetensors>=0.4.3",
+    "peft>=0.12.0",
+    "datasets>=3.0.0",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "onnx>=1.23.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+sysone-adapt = "sysone.cli:adapt_main"
+sysone-serve = "sysone.cli:serve_main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sysone"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"

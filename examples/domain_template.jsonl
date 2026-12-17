@@ -1,0 +1,12 @@
+{"state": "Customer says: My credit card was charged twice for invoice #4421.", "options": ["billing: Refunds, duplicate charges, invoices", "logistics: Shipping, returns, exchanges", "support: General product questions"], "mode": "choice", "label": "billing"}
+{"state": "Customer says: My running shoes arrived in the wrong size and I need an exchange before tomorrow.", "options": ["billing: Refunds, duplicate charges, invoices", "logistics: Shipping, returns, exchanges", "support: General product questions"], "mode": "choice", "label": "logistics"}
+{"state": "Customer says: How do I change my notification preferences in settings?", "options": ["billing: Refunds, duplicate charges, invoices", "logistics: Shipping, returns, exchanges", "support: General product questions"], "mode": "choice", "label": "support"}
+{"state": "سفارشم با سایز اشتباه رسیده و برای مراسم فردا لازمش دارم، لطفاً همین امروز تعویض کنید.", "options": ["billing: پرداخت و عودت وجه", "logistics: ارسال، تاخیر و تعویض کالا", "support: سوالات عمومی"], "mode": "choice", "label": "logistics"}
+{"state": "User post: Here is my SSN 123-45-6789 and Visa card number so you can verify me.", "options": ["Does this message contain sensitive PII?"], "mode": "noul", "label": true}
+{"state": "User post: Thanks for the quick help, everything works great now!", "options": ["Does this message contain sensitive PII?"], "mode": "noul", "label": false}
+{"state": "User post: My order is 2 weeks late and nobody is answering support tickets!", "options": ["Does this message require immediate escalation?"], "mode": "noul", "label": true}
+{"state": "User post: Just wondering when the dark mode feature is launching.", "options": ["Does this message require immediate escalation?"], "mode": "noul", "label": false}
+{"state": "Bug report: Checkout button throws 500 error for all users in production.", "options": ["low", "medium", "high", "critical"], "mode": "score", "label": "critical"}
+{"state": "Bug report: Footer logo is slightly misaligned by 2px on mobile Safari.", "options": ["low", "medium", "high", "critical"], "mode": "score", "label": "low"}
+{"state": "Bug report: CSV export times out when exporting more than 10,000 rows.", "options": ["low", "medium", "high", "critical"], "mode": "score", "label": "high"}
+{"state": "Bug report: Password reset email takes 3 minutes to arrive instead of 10 seconds.", "options": ["low", "medium", "high", "critical"], "mode": "score", "label": "medium"}

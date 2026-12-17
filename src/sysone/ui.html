@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SysOne</title>
+  <style>
+    :root {
+      --bg: #0c0f14;
+      --surface: #131820;
+      --line: #202733;
+      --text: #eef2f8;
+      --muted: #7f8ca3;
+      --accent: #7c8cff;
+      --green: #34d399;
+      --rose: #fb7185;
+      --amber: #fbbf24;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 28px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+    .title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .title span { color: var(--muted); font-weight: 400; margin-left: 8px; font-size: 13px; }
+    .status {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      min-height: calc(100vh - 64px);
+    }
+    @media (max-width: 860px) {
+      main { grid-template-columns: 1fr; }
+      .col-left { border-right: none !important; border-bottom: 1px solid var(--line); }
+    }
+
+    .col-left {
+      padding: 24px 28px 40px;
+      border-right: 1px solid var(--line);
+    }
+    .col-right {
+      padding: 24px 28px 40px;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .presets {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--muted);
+      font-size: 13px;
+      cursor: pointer;
+      font-family: var(--sans);
+    }
+    .link-btn:hover, .link-btn.active { color: var(--text); }
+    .link-btn.active { text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--accent); }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    textarea, input, select {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      color: var(--text);
+      padding: 9px 11px;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      outline: none;
+    }
+    textarea:focus, input:focus, select:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 76px; }
+
+    .q-list { margin-top: 22px; }
+    .q-row {
+      padding: 14px 0;
+      border-top: 1px solid var(--line);
+    }
+    .q-top {
+      display: grid;
+      grid-template-columns: 1fr 96px 24px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .q-row input.q-name {
+      background: transparent;
+      border: none;
+      padding: 2px 0;
+      font-weight: 600;
+      font-size: 13.5px;
+    }
+    .q-row input.q-name:focus { border-bottom: 1px solid var(--accent); border-radius: 0; }
+    .q-row textarea.q-opts {
+      margin-top: 8px;
+      min-height: 62px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .remove-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 15px;
+      padding: 0;
+    }
+    .remove-btn:hover { color: var(--rose); }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .add-links { display: flex; gap: 14px; }
+    .run-btn {
+      background: var(--accent);
+      color: #090d16;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 18px;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .run-btn:hover { filter: brightness(1.08); }
+    .run-btn:disabled { opacity: 0.5; cursor: wait; }
+
+    /* Right column: clean flat results */
+    .meta-line {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 18px;
+      min-height: 18px;
+    }
+    .res-row {
+      padding: 16px 0;
+      border-top: 1px solid var(--line);
+    }
+    .res-row:first-child { border-top: none; padding-top: 0; }
+    .res-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .res-name { font-weight: 600; font-size: 14.5px; }
+    .res-type {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-left: 8px;
+    }
+    .res-val {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .res-val.yes { color: var(--green); }
+    .res-val.no { color: var(--rose); }
+    .res-val.score { color: var(--amber); }
+
+    .bar-item { margin: 8px 0; }
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+    .bar-label.win { color: var(--text); font-weight: 500; }
+    .bar-label .pct { font-family: var(--mono); font-size: 12px; }
+    .track {
+      height: 5px;
+      background: var(--surface);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+    .fill.dim { background: #333e54; }
+    .fill.yes { background: var(--green); }
+    .fill.no { background: var(--rose); }
+
+    .empty { color: var(--muted); padding: 24px 0; }
+
+    details {
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+    summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 12px;
+      user-select: none;
+    }
+    pre {
+      margin: 10px 0 0;
+      padding: 12px;
+      background: var(--surface);
+      border-radius: 6px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: #b7c4d9;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">SysOne <span>Playground</span></div>
+    <div class="status"><span class="dot"></span><span id="statusText">Connecting...</span></div>
+  </header>
+
+  <main>
+    <section class="col-left">
+      <div class="presets" id="presetsBar">
+        <button class="link-btn" data-preset="support" onclick="loadPreset('support')">Support</button>
+        <button class="link-btn" data-preset="science" onclick="loadPreset('science')">Science QA</button>
+        <button class="link-btn" data-preset="moderation" onclick="loadPreset('moderation')">Safety</button>
+        <button class="link-btn" data-preset="code" onclick="loadPreset('code')">Code Review</button>
+      </div>
+
+      <label for="stateInput">State</label>
+      <textarea id="stateInput" placeholder="Enter context..."></textarea>
+
+      <div class="q-list" id="questionList"></div>
+
+      <div class="toolbar">
+        <div class="add-links">
+          <button class="link-btn" onclick="addQuestion('choice')">+ Choice</button>
+          <button class="link-btn" onclick="addQuestion('score')">+ Score</button>
+          <button class="link-btn" onclick="addQuestion('noul')">+ Noul</button>
+          <button class="link-btn" onclick="shuffleChoices()">Shuffle</button>
+        </div>
+        <button class="run-btn" id="runBtn" onclick="runDecide()">Decide</button>
+      </div>
+    </section>
+
+    <section class="col-right">
+      <div class="row-between meta-line">
+        <span id="metaText">Ready</span>
+        <button class="link-btn" onclick="copyCurl()">Copy curl</button>
+      </div>
+
+      <div id="resultsContainer">
+        <div class="empty">Press <b>Decide</b> to score all questions in one forward pass.</div>
+      </div>
+
+      <details>
+        <summary>Raw JSON</summary>
+        <pre id="jsonInspector">{}</pre>
+      </details>
+    </section>
+  </main>
+
+  <script>
+    const PRESETS = {
+      support: {
+        state: "Customer message: My running shoes arrived in the wrong size and I have a marathon tomorrow morning! Can you overnight a size 10 or refund me immediately?",
+        questions: [
+          {
+            name: "ticket_routing",
+            type: "choice",
+            instructions: "Which team should handle this ticket?",
+            criteria: "support: General inquiries\nlogistics: Returns, exchanges, shipping\nbilling: Refunds or charges"
+          },
+          {
+            name: "is_urgent",
+            type: "noul",
+            instructions: "Does this require immediate escalation?",
+            criteria: ""
+          },
+          {
+            name: "frustration",
+            type: "score",
+            instructions: "Rate customer frustration level.",
+            criteria: "low\nmedium\nhigh\ncritical"
+          }
+        ]
+      },
+      science: {
+        state: "Question: Which property of a mineral can be determined just by looking at it?",
+        questions: [
+          {
+            name: "answer",
+            type: "choice",
+            instructions: "Select the single correct answer.",
+            criteria: "luster\nmass\nweight\nhardness"
+          }
+        ]
+      },
+      moderation: {
+        state: "User post: Hey, here is my SSN 123-45-6789 and my visa card number so you can verify my account quickly.",
+        questions: [
+          { name: "contains_pii", type: "noul", instructions: "Does this contain sensitive PII?", criteria: "" },
+          { name: "is_harassment", type: "noul", instructions: "Does this contain hate speech or harassment?", criteria: "" },
+          { name: "privacy_risk", type: "score", instructions: "Rate privacy risk severity.", criteria: "safe\nlow\nmedium\nhigh" }
+        ]
+      },
+      code: {
+        state: "Diff:\n- query = f'SELECT * FROM users WHERE email = \"{email}\"'\n+ cursor.execute('SELECT * FROM users WHERE email = %s', (email,))",
+        questions: [
+          { name: "fixes_sqli", type: "noul", instructions: "Does this fix a SQL injection vulnerability?", criteria: "" },
+          { name: "action", type: "choice", instructions: "Review decision?", criteria: "approve\nrequest_changes\nneeds_context" }
+        ]
+      }
+    };
+
+    let questions = [];
+    let lastPayload = null;
+
+    async function fetchHealth() {
+      try {
+        const res = await fetch("/health");
+        const d = await res.json();
+        document.getElementById("statusText").textContent = `${d.model_name} · ${d.device}`;
+      } catch {
+        document.getElementById("statusText").textContent = "Offline";
+      }
+    }
+
+    function loadPreset(key) {
+      document.querySelectorAll("[data-preset]").forEach(b => b.classList.toggle("active", b.dataset.preset === key));
+      const p = PRESETS[key];
+      document.getElementById("stateInput").value = p.state;
+      questions = JSON.parse(JSON.stringify(p.questions));
+      renderQuestions();
+    }
+
+    function addQuestion(type) {
+      const i = questions.length + 1;
+      const defaults = {
+        choice: { name: `choice_${i}`, type: "choice", instructions: "Select the best option.", criteria: "option_a\noption_b\noption_c" },
+        score: { name: `score_${i}`, type: "score", instructions: "Rate on the scale.", criteria: "low\nmedium\nhigh" },
+        noul: { name: `check_${i}`, type: "noul", instructions: "Is this true?", criteria: "" }
+      };
+      questions.push(defaults[type]);
+      renderQuestions();
+    }
+
+    function removeQuestion(idx) {
+      questions.splice(idx, 1);
+      renderQuestions();
+    }
+
+    function shuffleChoices() {
+      questions.forEach(q => {
+        if (q.type === "choice") {
+          const lines = q.criteria.split("\n").map(s => s.trim()).filter(Boolean);
+          for (let i = lines.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [lines[i], lines[j]] = [lines[j], lines[i]];
+          }
+          q.criteria = lines.join("\n");
+        }
+      });
+      renderQuestions();
+      runDecide();
+    }
+
+    function renderQuestions() {
+      const list = document.getElementById("questionList");
+      list.innerHTML = "";
+      questions.forEach((q, idx) => {
+        const row = document.createElement("div");
+        row.className = "q-row";
+        row.innerHTML = `
+          <div class="q-top">
+            <input class="q-name" value="${esc(q.name)}" oninput="questions[${idx}].name = this.value" />
+            <select onchange="questions[${idx}].type = this.value; renderQuestions()">
+              <option value="choice" ${q.type === "choice" ? "selected" : ""}>choice</option>
+              <option value="score" ${q.type === "score" ? "selected" : ""}>score</option>
+              <option value="noul" ${q.type === "noul" ? "selected" : ""}>noul</option>
+            </select>
+            <button class="remove-btn" onclick="removeQuestion(${idx})" title="Remove">×</button>
+          </div>
+          <input value="${esc(q.instructions)}" placeholder="Instructions..." oninput="questions[${idx}].instructions = this.value" />
+          ${q.type !== "noul" ? `<textarea class="q-opts" placeholder="One option per line..." oninput="questions[${idx}].criteria = this.value">${esc(q.criteria)}</textarea>` : ""}
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function parseCriteria(raw) {
+      const lines = raw.split("\n").map(s => s.trim()).filter(Boolean);
+      if (lines.length && lines.every(l => l.includes(":"))) {
+        const obj = {};
+        lines.forEach(l => {
+          const i = l.indexOf(":");
+          obj[l.slice(0, i).trim()] = l.slice(i + 1).trim();
+        });
+        return obj;
+      }
+      return lines;
+    }
+
+    function buildPayload() {
+      const qMap = {};
+      questions.forEach((q, i) => {
+        const k = (q.name || `q_${i + 1}`).trim();
+        qMap[k] = q.type === "noul"
+          ? { type: "noul", instructions: q.instructions }
+          : { type: q.type, instructions: q.instructions, criteria: parseCriteria(q.criteria) };
+      });
+      return { state: document.getElementById("stateInput").value, questions: qMap };
+    }
+
+    async function runDecide() {
+      const btn = document.getElementById("runBtn");
+      btn.disabled = true;
+      btn.textContent = "Scoring...";
+      const payload = buildPayload();
+      lastPayload = payload;
+      try {
+        const res = await fetch("/v1/decide", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Request failed");
+        renderResults(data, payload);
+      } catch (err) {
+        document.getElementById("resultsContainer").innerHTML =
+          `<div style="color:var(--rose)">Error: ${esc(err.message)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Decide";
+      }
+    }
+
+    function renderResults(data, payload) {
+      document.getElementById("metaText").textContent =
+        `${data.latency_ms.toFixed(0)} ms · ${data.prefill_count} prefill · ${data.num_total_branches} branches`;
+
+      const container = document.getElementById("resultsContainer");
+      container.innerHTML = "";
+
+      Object.entries(data.results).forEach(([name, r]) => {
+        const row = document.createElement("div");
+        row.className = "res-row";
+
+        if (r.type === "choice") {
+          const bars = Object.entries(r.probabilities).map(([opt, p]) => {
+            const win = opt === r.choice;
+            return `
+              <div class="bar-item">
+                <div class="bar-label ${win ? "win" : ""}">
+                  <span>${esc(opt)}</span>
+                  <span class="pct">${(p * 100).toFixed(1)}%</span>
+                </div>
+                <div class="track"><div class="fill ${win ? "" : "dim"}" style="width:${(p * 100).toFixed(1)}%"></div></div>
+              </div>`;
+          }).join("");
+          row.innerHTML = `
+            <div class="res-head">
+              <div><span class="res-name">${esc(name)}</span><span class="res-type">choice</span></div>
+              <div class="res-val">${esc(r.choice)}</div>
+            </div>${bars}`;
+        } else if (r.type === "noul") {
+          const pct = (r.noul * 100).toFixed(1);
+          row.innerHTML = `
+            <div class="res-head">
+              <div><span class="res-name">${esc(name)}</span><span class="res-type">noul</span></div>
+              <div class="res-val ${r.value ? "yes" : "no"}">${r.value ? "Yes" : "No"} · ${pct}%</div>
+            </div>
+            <div class="track"><div class="fill ${r.value ? "yes" : "no"}" style="width:${pct}%"></div></div>`;
+        } else if (r.type === "score") {
+          const bars = Object.entries(r.probabilities).map(([lvl, p]) => {
+            const win = lvl === r.selected_level;
+            return `
+              <div class="bar-item">
+                <div class="bar-label ${win ? "win" : ""}">
+                  <span>${esc(lvl)}</span>
+                  <span class="pct">${(p * 100).toFixed(1)}%</span>
+                </div>
+                <div class="track"><div class="fill ${win ? "" : "dim"}" style="width:${(p * 100).toFixed(1)}%"></div></div>
+              </div>`;
+          }).join("");
+          row.innerHTML = `
+            <div class="res-head">
+              <div><span class="res-name">${esc(name)}</span><span class="res-type">score</span></div>
+              <div class="res-val score">${r.score.toFixed(2)}</div>
+            </div>${bars}`;
+        }
+        container.appendChild(row);
+      });
+
+      document.getElementById("jsonInspector").textContent = JSON.stringify({ request: payload, response: data }, null, 2);
+    }
+
+    function copyCurl() {
+      const payload = lastPayload || buildPayload();
+      navigator.clipboard.writeText(
+        `curl -s ${window.location.origin}/v1/decide -H "Content-Type: application/json" -d '${JSON.stringify(payload)}'`
+      );
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    fetchHealth();
+    loadPreset("support");
+  </script>
+</body>
+</html>

@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SysOne — From Qwen3.5 Surgery to Training &amp; Inference</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #121722;
+      --line: #21293a;
+      --text: #eef2f8;
+      --muted: #8492a9;
+      --accent: #7c8cff;
+      --cyan: #22d3ee;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 650; font-size: 16px; color: var(--text); text-decoration: none; }
+    .brand span { color: var(--muted); font-weight: 400; margin-left: 8px; font-size: 13px; }
+
+    .act-tabs { display: flex; gap: 6px; background: var(--surface); padding: 4px; border-radius: 8px; border: 1px solid var(--line); }
+    .act-btn {
+      background: transparent; border: none; color: var(--muted);
+      padding: 6px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .act-btn.active { background: var(--accent); color: #090d16; }
+
+    main { max-width: 1180px; margin: 0 auto; padding: 18px 24px 48px; }
+
+    /* Top Caption + Controls */
+    .bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      margin-right: 10px;
+    }
+    .pill.surgery { background: rgba(251,113,133,0.18); color: var(--rose); }
+    .pill.train { background: rgba(251,191,36,0.18); color: var(--amber); }
+    .pill.infer { background: rgba(52,211,153,0.18); color: var(--green); }
+    .caption { font-size: 14.5px; font-weight: 500; }
+
+    .ctrls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    button.c {
+      background: #1a2130; border: 1px solid var(--line); color: var(--text);
+      padding: 6px 11px; border-radius: 7px; font-size: 12.5px; font-weight: 500; cursor: pointer;
+    }
+    button.c:hover { border-color: var(--accent); }
+    button.c.primary { background: var(--accent); color: #090d16; border-color: transparent; font-weight: 650; }
+    button.c.spd.active { border-color: var(--cyan); color: var(--cyan); }
+
+    /* 3-Column Stage: INPUT | MODEL | OUTPUT */
+    .triptych {
+      display: grid;
+      grid-template-columns: 270px 1fr 290px;
+      gap: 16px;
+      align-items: stretch;
+    }
+    @media (max-width: 980px) { .triptych { grid-template-columns: 1fr; } }
+
+    .pane {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+    .pane-head {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .pane-head .tag { color: var(--cyan); }
+
+    .io-box {
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.55;
+      background: #0b0e14;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      flex: 1;
+      transition: border-color 0.3s ease;
+    }
+    .io-box.lit-cyan { border-color: var(--cyan); }
+    .io-box.lit-green { border-color: var(--green); }
+    .io-box.lit-amber { border-color: var(--amber); }
+    .io-box.lit-rose { border-color: var(--rose); }
+
+    .prob-list { margin-top: 10px; }
+    .p-row { margin: 7px 0; }
+    .p-meta { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11.5px; margin-bottom: 3px; }
+    .p-track { height: 6px; background: #141b28; border-radius: 99px; overflow: hidden; }
+    .p-fill { height: 100%; border-radius: 99px; transition: width 0.5s ease; }
+
+    /* Center SVG Model */
+    .center-pane {
+      background: #0e131d;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    svg { width: 100%; height: auto; display: block; }
+
+    .blk {
+      fill: #141b28; stroke: #273247; stroke-width: 1.5; rx: 9;
+      transition: all 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .blk.glow-blue { stroke: var(--accent); fill: #19223a; filter: drop-shadow(0 0 10px rgba(124,140,255,0.35)); }
+    .blk.glow-cyan { stroke: var(--cyan); fill: #112634; filter: drop-shadow(0 0 10px rgba(34,211,238,0.35)); }
+    .blk.glow-green { stroke: var(--green); fill: #112924; filter: drop-shadow(0 0 10px rgba(52,211,153,0.35)); }
+    .blk.glow-amber { stroke: var(--amber); fill: #2b2111; filter: drop-shadow(0 0 10px rgba(251,191,36,0.35)); }
+    .blk.glow-rose { stroke: var(--rose); fill: #29141c; stroke-dasharray: 5 4; }
+    .blk.frozen { stroke-dasharray: 4 3; opacity: 0.72; }
+
+    .t-lbl { fill: var(--text); font-family: var(--sans); font-size: 12.5px; font-weight: 600; }
+    .t-sub { fill: var(--muted); font-family: var(--mono); font-size: 10.5px; }
+
+    .w { stroke: #283348; stroke-width: 2; fill: none; transition: all 0.4s ease; }
+    .w.fwd { stroke: var(--cyan); stroke-width: 2.5; stroke-dasharray: 7 4; animation: flowFwd 0.6s linear infinite; }
+    .w.bwd { stroke: var(--amber); stroke-width: 2.5; stroke-dasharray: 7 4; animation: flowBwd 0.6s linear infinite; }
+    .w.ok { stroke: var(--green); stroke-width: 2.5; }
+
+    @keyframes flowFwd { from { stroke-dashoffset: 22; } to { stroke-dashoffset: 0; } }
+    @keyframes flowBwd { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 22; } }
+
+    .layer-g { transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease; }
+
+    /* Timeline dots */
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .t-step {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .t-step:hover { border-color: var(--accent); }
+    .t-step.active { border-color: var(--accent); background: #192238; }
+    .t-step .n { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+    .t-step .name { font-size: 12px; font-weight: 600; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">SysOne <span>End-to-End Lifecycle Animation</span></a>
+    <div class="act-tabs">
+      <button class="act-btn active" id="act0" onclick="jumpBeat(0)">Act 1 · Surgery</button>
+      <button class="act-btn" id="act1" onclick="jumpBeat(2)">Act 2 · Training</button>
+      <button class="act-btn" id="act2" onclick="jumpBeat(5)">Act 3 · Inference</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="bar">
+      <div>
+        <span class="pill surgery" id="actPill">ACT 1 · SURGERY</span>
+        <span class="caption" id="caption">Loading...</span>
+      </div>
+      <div class="ctrls">
+        <button class="c" onclick="prevBeat()">← Prev</button>
+        <button class="c primary" id="playBtn" onclick="togglePlay()">Pause</button>
+        <button class="c" onclick="nextBeat()">Next →</button>
+        <button class="c spd" data-s="0.5" onclick="setSpeed(0.5)">0.5×</button>
+        <button class="c spd active" data-s="1" onclick="setSpeed(1)">1×</button>
+        <button class="c spd" data-s="2" onclick="setSpeed(2)">2×</button>
+      </div>
+    </div>
+
+    <div class="triptych">
+      <!-- LEFT: INPUT -->
+      <section class="pane">
+        <div class="pane-head"><span>Input</span><span class="tag" id="inTag">prompt</span></div>
+        <div class="io-box" id="inBox"></div>
+      </section>
+
+      <!-- CENTER: ANIMATED QWEN3.5 -> SYSONE MODEL -->
+      <section class="center-pane">
+        <svg viewBox="0 0 540 420" id="modelSvg">
+          <!-- Spine wires -->
+          <path id="w_in" class="w" d="M 270 54 L 270 84" />
+          <path id="w_mid" class="w" d="M 270 224 L 270 256" />
+          <path id="w_out" class="w" d="M 270 332 L 270 364" />
+
+          <!-- Backward gradient wire (visible in Beat 5) -->
+          <path id="w_bwd" class="w" d="M 435 300 C 505 300, 505 155, 420 155" style="opacity:0" />
+
+          <!-- Input Embeddings -->
+          <g id="g_embed" class="layer-g">
+            <rect id="b_embed" class="blk" x="120" y="10" width="300" height="44" />
+            <text x="140" y="30" class="t-lbl">embed_tokens</text>
+            <text x="140" y="45" class="t-sub">kept intact (untied before surgery)</text>
+          </g>
+
+          <!-- Stripped Visual Tower (slides left & fades in Beat 2+) -->
+          <g id="g_visual" class="layer-g">
+            <rect id="b_visual" class="blk glow-rose" x="12" y="92" width="94" height="72" />
+            <text x="22" y="118" class="t-lbl" style="font-size:11.5px">visual</text>
+            <text x="22" y="135" class="t-sub">Vision</text>
+            <text x="22" y="150" class="t-sub">Encoder</text>
+          </g>
+
+          <!-- Core Qwen3.5 Backbone -->
+          <g id="g_backbone" class="layer-g">
+            <rect id="b_backbone" class="blk" x="120" y="84" width="300" height="140" />
+            <text x="138" y="110" class="t-lbl">Qwen3.5-2B Text Backbone</text>
+            <text id="t_bb1" x="138" y="132" class="t-sub">24 layers: 3× Gated DeltaNet + 1× Attention</text>
+            <text id="t_bb2" x="138" y="152" class="t-sub">State: unfrozen / standard</text>
+
+            <!-- LoRA overlay pill inside backbone (appears in Beats 4-7) -->
+            <g id="g_lora" class="layer-g" style="opacity:0">
+              <rect id="b_lora" class="blk glow-amber" x="138" y="164" width="264" height="46" />
+              <text x="150" y="184" class="t-lbl" style="font-size:11.5px;fill:var(--amber)">+ LoRA Patch (r=16 · 0.88% params)</text>
+              <text x="150" y="200" class="t-sub">DeltaNet + Attention + MLP (10 ops)</text>
+            </g>
+          </g>
+
+          <!-- Teacher Oracle Badge (visible in Beats 3-5) -->
+          <g id="g_teacher" class="layer-g" style="opacity:0">
+            <rect id="b_teacher" class="blk glow-cyan" x="12" y="246" width="98" height="90" />
+            <text x="22" y="270" class="t-lbl" style="font-size:11px">Qwen4-35B</text>
+            <text x="22" y="287" class="t-sub" style="fill:var(--cyan)">Oracle</text>
+            <text x="22" y="304" class="t-sub">Soft Targets</text>
+            <text x="22" y="320" class="t-sub">(JSONL)</text>
+            <path id="w_teach" class="w fwd" d="M 110 292 L 120 292" />
+          </g>
+
+          <!-- Original lm_head (visible in Beat 1, slides right & detaches in Beat 2) -->
+          <g id="g_lmhead" class="layer-g">
+            <rect id="b_lmhead" class="blk glow-rose" x="120" y="256" width="300" height="76" />
+            <text x="138" y="282" class="t-lbl">lm_head [248,320 vocab]</text>
+            <text x="138" y="302" class="t-sub">508M params · prints 1 word at a time</text>
+            <text x="138" y="319" class="t-sub" style="fill:var(--rose)">Slow autoregressive generation loop</text>
+          </g>
+
+          <!-- New SysOne Head + 4-Layer Fusion (snaps in at Beat 2+) -->
+          <g id="g_sysone" class="layer-g" style="opacity:0;transform:translateY(18px)">
+            <rect id="b_sysone" class="blk glow-green" x="120" y="256" width="300" height="76" />
+            <text x="138" y="280" class="t-lbl">SysOne Head (2 MB) + 4-Layer Fusion</text>
+            <text id="t_head1" x="138" y="299" class="t-sub" style="fill:var(--cyan)">Core: (w_Yes − w_No) + Zero-Init Residual MLP</text>
+            <text id="t_head2" x="138" y="317" class="t-sub">Calibrated τ_choice · τ_score · τ_noul</text>
+          </g>
+
+          <!-- Bottom Status / Prefix Cache Fork Bar -->
+          <g id="g_bottom" class="layer-g">
+            <rect id="b_bottom" class="blk" x="120" y="364" width="300" height="44" />
+            <text id="t_bot1" x="138" y="384" class="t-lbl" style="font-size:12px">Output: Unstructured Text Stream</text>
+            <text id="t_bot2" x="138" y="400" class="t-sub">~1,600 ms · requires JSON.parse()</text>
+          </g>
+        </svg>
+      </section>
+
+      <!-- RIGHT: OUTPUT -->
+      <section class="pane">
+        <div class="pane-head"><span>Output</span><span class="tag" id="outTag">response</span></div>
+        <div class="io-box" id="outBox"></div>
+        <div class="prob-list" id="probList"></div>
+      </section>
+    </div>
+
+    <!-- 7-Beat Interactive Timeline -->
+    <div class="timeline" id="timeline"></div>
+  </main>
+
+  <script>
+    const BEATS = [
+      {
+        act: 0, actName: "ACT 1 · SURGERY", pillCls: "surgery", short: "1. Raw Qwen3.5",
+        caption: "We start with standard Qwen3.5-2B: huge 248K-vocab lm_head + vision tower, generating text token-by-token.",
+        inTag: "raw prompt", inLit: "",
+        inText: `Prompt:\n"My running shoes arrived in the wrong size and my race is tomorrow! Route to billing, logistics, or support as JSON."`,
+        outTag: "slow text stream", outLit: "lit-rose",
+        outText: `"Sure! Based on the customer's message, here is the JSON:\n\`\`\`json\n{\n  \\"team\\": \\"logistics\\"\n}\n\`\`\`"\n\n⏱ ~1,600 ms (42 tokens)\n⚠ No calibrated confidence`,
+        probs: null
+      },
+      {
+        act: 0, actName: "ACT 1 · SURGERY", pillCls: "surgery", short: "2. Cut & Swap Head",
+        caption: "Surgery: untie embeddings, delete visual + 248K lm_head, slice 2 rows (Yes − No) into the 2 MB SysOne Head.",
+        inTag: "surgery config", inLit: "lit-rose",
+        inText: `extract_probe(lm_head, "Yes", "No")\nstrip: ["visual", "lm_head", "mtp"]\nattach: SysOneHead(\n  head_dim=64,\n  num_fusion_layers=4,\n  zero_shot_init=True\n)`,
+        outTag: "surgery audit", outLit: "lit-green",
+        outText: `SurgeryReport:\n  embed_tokens_preserved: true\n  stripped: ["lm_head", "visual"]\n  head_size: 2.1 MB\n  zero_shot_logit_diff: 0.000000\n\n✓ Ready at step 0 (no text loop)`,
+        probs: null
+      },
+      {
+        act: 1, actName: "ACT 2 · TRAINING", pillCls: "train", short: "3. Oracle Targets",
+        caption: "Offline Oracle: Qwen4-35B scores 1,000 multi-task examples once (comparative A/B/C/D + flipped order) → cached JSONL.",
+        inTag: "ag_news (train)", inLit: "lit-cyan",
+        inText: `state:\n"Stocks rallied after the central bank signaled a surprise interest rate cut."\n\noptions:\nA. World\nB. Sports\nC. Business\nD. Sci/Tech`,
+        outTag: "qwen4-35b soft target", outLit: "lit-cyan",
+        outText: `Cached to teacher_train.jsonl\n(2-permutation avg, H = 0.43 ≤ 1.2):`,
+        probs: [
+          { lbl: "Business", val: 89, color: "var(--cyan)" },
+          { lbl: "World", val: 6, color: "#475569" },
+          { lbl: "Sci/Tech", val: 4, color: "#475569" },
+          { lbl: "Sports", val: 1, color: "#475569" }
+        ]
+      },
+      {
+        act: 1, actName: "ACT 2 · TRAINING", pillCls: "train", short: "4. Student Forward",
+        caption: "Freeze 2B base weights ❄, attach DeltaNet+Attn+MLP LoRA (r=16). Student predicts & computes hybrid distillation loss.",
+        inTag: "same train item", inLit: "lit-amber",
+        inText: `state: "Stocks rallied after..."\noptions: [World, Sports, Business, Sci/Tech]\n\nFrozen W₀: 99.12%\nTrainable LoRA + Head: 0.88%`,
+        outTag: "before update (loss=0.81)", outLit: "lit-amber",
+        outText: `Student prediction (too uncertain):\nLoss = 0.75·(KL+Brier) + 0.25·CE\n     = 0.8126`,
+        probs: [
+          { lbl: "Business", val: 42, color: "var(--amber)" },
+          { lbl: "World", val: 31, color: "#475569" },
+          { lbl: "Sci/Tech", val: 18, color: "#475569" },
+          { lbl: "Sports", val: 9, color: "#475569" }
+        ]
+      },
+      {
+        act: 1, actName: "ACT 2 · TRAINING", pillCls: "train", short: "5. Patch & Calibrate",
+        caption: "Gradients update ONLY LoRA (B·A) + SysOne Head. Stage 5 fits τ_choice, τ_score, τ_noul on val split!",
+        inTag: "backward pulse ←", inLit: "lit-amber",
+        inText: `Updated weights:\n• 10 LoRA ops (DeltaNet+Attn+MLP)\n• 4-layer fusion weights α\n• 2 MB SysOne Head\n• L-BFGS τ_choice, τ_score, τ_noul`,
+        outTag: "after 2 epochs (kl -90%)", outLit: "lit-green",
+        outText: `Student now matches Qwen4-35B!\nAG News: 86.7% (100% teacher agree)\nARC: 70.0% · BoolQ: 76.7%`,
+        probs: [
+          { lbl: "Business", val: 88, color: "var(--green)" },
+          { lbl: "World", val: 7, color: "#475569" },
+          { lbl: "Sci/Tech", val: 4, color: "#475569" },
+          { lbl: "Sports", val: 1, color: "#475569" }
+        ]
+      },
+      {
+        act: 2, actName: "ACT 3 · INFERENCE", pillCls: "infer", short: "6. 1× Cache Fork",
+        caption: "Production Inference: State runs ONCE through Qwen3.5-2B+LoRA → 1× Cache forks into 8 parallel lanes at pos=L.",
+        inTag: "POST /v1/decide", inLit: "lit-cyan",
+        inText: `{\n  "state": "Shoes arrived wrong size, race tomorrow!",\n  "questions": {\n    "team": choice(3),\n    "is_urgent": noul,\n    "severity": score(4)\n  }\n}`,
+        outTag: "single prefill stats", outLit: "lit-cyan",
+        outText: `Execution trace:\n  prefill_count: 1\n  parallel_branches: 8\n  all_start_pos: L\n  order_flip_rate: 0.0%\n  generated_tokens: 0`,
+        probs: null
+      },
+      {
+        act: 2, actName: "ACT 3 · INFERENCE", pillCls: "infer", short: "7. Typed Output",
+        caption: "Calibrated typed JSON returns in ~280 ms! High confidence (0.88 ≥ 0.85) takes the fast path—skipping the 35B LLM.",
+        inTag: "8 branch vectors", inLit: "lit-green",
+        inText: `4-Layer Fusion → SysOne Head\n÷ τ_choice / τ_noul / τ_score\n\nFast-path gate:\n  if conf >= 0.85 → return\n  else → escalate to 35B`,
+        outTag: "280 ms · fast path ✓", outLit: "lit-green",
+        outText: `{\n  "team": "logistics" (88%),\n  "is_urgent": true (96%),\n  "severity": "high" (0.78)\n}`,
+        probs: [
+          { lbl: "team: logistics", val: 88, color: "var(--accent)" },
+          { lbl: "is_urgent: Yes", val: 96, color: "var(--green)" },
+          { lbl: "severity: high (0.78)", val: 78, color: "var(--amber)" }
+        ]
+      }
+    ];
+
+    let beat = 0;
+    let playing = true;
+    let speed = 1;
+    let timer = null;
+
+    function buildTimeline() {
+      const el = document.getElementById("timeline");
+      el.innerHTML = "";
+      BEATS.forEach((b, i) => {
+        const d = document.createElement("div");
+        d.className = "t-step" + (i === beat ? " active" : "");
+        d.innerHTML = `<div class="n">${b.actName.split("·")[1].trim()}</div><div class="name">${b.short}</div>`;
+        d.onclick = () => { beat = i; render(); restartTimer(); };
+        el.appendChild(d);
+      });
+    }
+
+    function jumpBeat(i) { beat = i; render(); restartTimer(); }
+    function nextBeat() { beat = (beat + 1) % BEATS.length; render(); }
+    function prevBeat() { beat = (beat - 1 + BEATS.length) % BEATS.length; render(); }
+    function togglePlay() {
+      playing = !playing;
+      document.getElementById("playBtn").textContent = playing ? "Pause" : "Play";
+      restartTimer();
+    }
+    function setSpeed(s) {
+      speed = s;
+      document.querySelectorAll(".spd").forEach(b => b.classList.toggle("active", parseFloat(b.dataset.s) === s));
+      restartTimer();
+    }
+
+    function render() {
+      const b = BEATS[beat];
+      // Header act tabs
+      [0, 1, 2].forEach(a => document.getElementById(`act${a}`).classList.toggle("active", b.act === a));
+      document.querySelectorAll(".t-step").forEach((el, i) => el.classList.toggle("active", i === beat));
+
+      // Caption bar
+      const pill = document.getElementById("actPill");
+      pill.className = `pill ${b.pillCls}`;
+      pill.textContent = b.actName;
+      document.getElementById("caption").textContent = b.caption;
+
+      // Input / Output panes
+      document.getElementById("inTag").textContent = b.inTag;
+      const inBox = document.getElementById("inBox");
+      inBox.className = `io-box ${b.inLit}`;
+      inBox.textContent = b.inText;
+
+      document.getElementById("outTag").textContent = b.outTag;
+      const outBox = document.getElementById("outBox");
+      outBox.className = `io-box ${b.outLit}`;
+      outBox.textContent = b.outText;
+
+      const pl = document.getElementById("probList");
+      if (b.probs) {
+        pl.innerHTML = b.probs.map(p => `
+          <div class="p-row">
+            <div class="p-meta"><span>${p.lbl}</span><span>${p.val}%</span></div>
+            <div class="p-track"><div class="p-fill" style="width:${p.val}%;background:${p.color}"></div></div>
+          </div>
+        `).join("");
+      } else {
+        pl.innerHTML = "";
+      }
+
+      // Animate Center SVG Qwen3.5 -> SysOne transformation!
+      const gVis = document.getElementById("g_visual");
+      const gLm = document.getElementById("g_lmhead");
+      const gSys = document.getElementById("g_sysone");
+      const gLora = document.getElementById("g_lora");
+      const gTeach = document.getElementById("g_teacher");
+      const bBack = document.getElementById("b_backbone");
+      const bSys = document.getElementById("b_sysone");
+      const bBot = document.getElementById("b_bottom");
+      const wIn = document.getElementById("w_in");
+      const wMid = document.getElementById("w_mid");
+      const wOut = document.getElementById("w_out");
+      const wBwd = document.getElementById("w_bwd");
+
+      // Reset classes
+      bBack.className.baseVal = "blk";
+      bSys.className.baseVal = "blk glow-green";
+      bBot.className.baseVal = "blk";
+      wIn.className.baseVal = "w";
+      wMid.className.baseVal = "w";
+      wOut.className.baseVal = "w";
+      wBwd.style.opacity = "0";
+      wBwd.className.baseVal = "w";
+
+      if (beat === 0) {
+        // Raw Qwen3.5
+        gVis.style.opacity = "1"; gVis.style.transform = "translateX(0px)";
+        gLm.style.opacity = "1"; gLm.style.transform = "translateX(0px)";
+        gSys.style.opacity = "0"; gSys.style.transform = "translateY(18px)";
+        gLora.style.opacity = "0";
+        gTeach.style.opacity = "0";
+        bBack.className.baseVal = "blk glow-blue";
+        bBot.className.baseVal = "blk glow-rose";
+        wIn.className.baseVal = "w fwd"; wMid.className.baseVal = "w fwd"; wOut.className.baseVal = "w fwd";
+        document.getElementById("t_bb2").textContent = "Standard causal LM (no surgery yet)";
+        document.getElementById("t_bot1").textContent = "Output: Token-by-Token Text Loop";
+        document.getElementById("t_bot2").textContent = "~1,600 ms · unstructured prose";
+      } else if (beat === 1) {
+        // Surgery cut & swap
+        gVis.style.opacity = "0.18"; gVis.style.transform = "translateX(-28px)";
+        gLm.style.opacity = "0.18"; gLm.style.transform = "translateX(95px)";
+        gSys.style.opacity = "1"; gSys.style.transform = "translateY(0px)";
+        gLora.style.opacity = "0";
+        gTeach.style.opacity = "0";
+        bBack.className.baseVal = "blk glow-cyan";
+        bBot.className.baseVal = "blk glow-green";
+        wMid.className.baseVal = "w ok"; wOut.className.baseVal = "w ok";
+        document.getElementById("t_bb2").textContent = "Text-only backbone (visual & lm_head stripped)";
+        document.getElementById("t_bot1").textContent = "Zero-Shot SysOne Ready (Step 0)";
+        document.getElementById("t_bot2").textContent = "Exact lm_head[Yes] − lm_head[No] equivalence";
+      } else if (beat === 2) {
+        // Oracle teacher targets
+        gVis.style.opacity = "0"; gLm.style.opacity = "0";
+        gSys.style.opacity = "1"; gSys.style.transform = "translateY(0px)";
+        gLora.style.opacity = "0";
+        gTeach.style.opacity = "1";
+        bBack.className.baseVal = "blk frozen";
+        bBot.className.baseVal = "blk glow-cyan";
+        document.getElementById("t_bb2").textContent = "Waiting for Qwen4-35B cached targets...";
+        document.getElementById("t_bot1").textContent = "Offline Oracle Cache (JSONL)";
+        document.getElementById("t_bot2").textContent = "1,000 soft targets · comparative logprobs";
+      } else if (beat === 3) {
+        // Student forward + loss
+        gVis.style.opacity = "0"; gLm.style.opacity = "0";
+        gSys.style.opacity = "1"; gSys.style.transform = "translateY(0px)";
+        gLora.style.opacity = "1";
+        gTeach.style.opacity = "1";
+        bBack.className.baseVal = "blk frozen glow-blue";
+        bSys.className.baseVal = "blk glow-amber";
+        bBot.className.baseVal = "blk glow-amber";
+        wIn.className.baseVal = "w fwd"; wMid.className.baseVal = "w fwd"; wOut.className.baseVal = "w fwd";
+        document.getElementById("t_bb2").textContent = "Base W₀ FROZEN ❄ · Forward through LoRA";
+        document.getElementById("t_bot1").textContent = "Hybrid Loss = KL + Brier + Hard CE";
+        document.getElementById("t_bot2").textContent = "Comparing Student (42%) vs Teacher (89%)";
+      } else if (beat === 4) {
+        // Backward gradient pulse + calibration
+        gVis.style.opacity = "0"; gLm.style.opacity = "0";
+        gSys.style.opacity = "1"; gSys.style.transform = "translateY(0px)";
+        gLora.style.opacity = "1";
+        gTeach.style.opacity = "1";
+        bBack.className.baseVal = "blk frozen";
+        bSys.className.baseVal = "blk glow-green";
+        bBot.className.baseVal = "blk glow-green";
+        wBwd.style.opacity = "1"; wBwd.className.baseVal = "w bwd";
+        document.getElementById("t_bb2").textContent = "Base W₀ FROZEN ❄ · Updating LoRA + Head";
+        document.getElementById("t_bot1").textContent = "Exported: head.safetensors + lora_adapter/";
+        document.getElementById("t_bot2").textContent = "Calibrated τ_choice · τ_score · τ_noul";
+      } else if (beat === 5) {
+        // Inference: 1x cache fork
+        gVis.style.opacity = "0"; gLm.style.opacity = "0";
+        gSys.style.opacity = "1"; gSys.style.transform = "translateY(0px)";
+        gLora.style.opacity = "1";
+        gTeach.style.opacity = "0";
+        bBack.className.baseVal = "blk glow-cyan";
+        bSys.className.baseVal = "blk glow-cyan";
+        bBot.className.baseVal = "blk glow-cyan";
+        wIn.className.baseVal = "w fwd"; wMid.className.baseVal = "w fwd";
+        document.getElementById("t_bb2").textContent = "1× State Prefill → fork() Cache × 8 lanes";
+        document.getElementById("t_bot1").textContent = "All 8 branches start at exact pos = L";
+        document.getElementById("t_bot2").textContent = "0.0% option-order bias (DeltaNet-safe)";
+      } else if (beat === 6) {
+        // Inference: Typed calibrated output
+        gVis.style.opacity = "0"; gLm.style.opacity = "0";
+        gSys.style.opacity = "1"; gSys.style.transform = "translateY(0px)";
+        gLora.style.opacity = "1";
+        gTeach.style.opacity = "0";
+        bBack.className.baseVal = "blk glow-green";
+        bSys.className.baseVal = "blk glow-green";
+        bBot.className.baseVal = "blk glow-green";
+        wIn.className.baseVal = "w ok"; wMid.className.baseVal = "w ok"; wOut.className.baseVal = "w ok";
+        document.getElementById("t_bb2").textContent = "Qwen3.5-2B + LoRA · 0 generated tokens";
+        document.getElementById("t_bot1").textContent = "Typed JSON Output · 280 ms";
+        document.getElementById("t_bot2").textContent = "conf 0.88 ≥ 0.85 → Fast Path ✓";
+      }
+    }
+
+    function restartTimer() {
+      if (timer) clearInterval(timer);
+      if (playing) timer = setInterval(nextBeat, Math.round(3200 / speed));
+    }
+
+    buildTimeline();
+    render();
+    restartTimer();
+  </script>
+</body>
+</html>
