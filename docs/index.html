@@ -202,6 +202,30 @@
     .loader-title { font-weight: 600; font-size: 14px; color: var(--ink-1); }
     .loader-sub { font-family: var(--mono); font-size: 12px; color: var(--ink-3); margin-top: 2px; }
 
+    .compat-alert {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      margin: -10px 0 20px;
+      border-radius: 8px;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: rgba(251, 191, 36, 0.07);
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+    .compat-alert.error {
+      border-color: rgba(251, 113, 133, 0.45);
+      background: rgba(251, 113, 133, 0.08);
+    }
+    .compat-alert strong { color: var(--ink-1); }
+    .compat-close {
+      background: none; border: none; color: var(--ink-3);
+      font-size: 16px; line-height: 1; cursor: pointer; padding: 0 2px;
+    }
+    .compat-close:hover { color: var(--ink-1); }
+
     .demo-grid {
       display: grid;
       grid-template-columns: 1.05fr 0.95fr;
@@ -438,6 +462,11 @@
         <button class="run-btn" id="loadModelBtn" onclick="loadBrowserModel()">Download &amp; Load</button>
       </div>
 
+      <div class="compat-alert" id="compatAlert" role="alert" style="display:none">
+        <div id="compatAlertMsg"></div>
+        <button class="compat-close" onclick="dismissCompatAlert()" aria-label="Dismiss compatibility notice">×</button>
+      </div>
+
       <div class="demo-grid">
         <div>
           <label for="stateInput">State</label>
@@ -665,9 +694,46 @@ uv run sysone-serve --model Qwen/Qwen3.5-0.8B --head-dir my_domain/model --port 
       drawResultsInto(document.getElementById("roResults"), ex.recorded);
     };
 
+    let compatIssue = null;
+    let compatDismissed = false;
+
+    function renderCompatAlert() {
+      const box = document.getElementById("compatAlert");
+      if (!compatIssue || compatDismissed || runtimeMode !== "browser") {
+        box.style.display = "none";
+        return;
+      }
+      box.classList.toggle("error", compatIssue.level === "error");
+      document.getElementById("compatAlertMsg").innerHTML = compatIssue.html;
+      box.style.display = "flex";
+    }
+
+    window.dismissCompatAlert = function() {
+      compatDismissed = true;
+      renderCompatAlert();
+    };
+
     // Detect Browser Hardware (WebGPU vs WASM)
     async function detectBrowserHardware() {
       const cores = navigator.hardwareConcurrency || "?";
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const lowMem = typeof navigator.deviceMemory === "number" && navigator.deviceMemory <= 4;
+
+      if (typeof WebAssembly !== "object") {
+        browserDevice = "unsupported";
+        browserHwLabel = "Hardware: Unsupported (No WebAssembly)";
+        compatIssue = {
+          level: "error",
+          html: "<strong>Browser not supported:</strong> WebAssembly is unavailable, so the in-browser model cannot be downloaded. Use a modern Chrome, Edge, Firefox, or Safari, or switch to <strong>Live Local API</strong>."
+        };
+        const btn = document.getElementById("loadModelBtn");
+        btn.disabled = true;
+        btn.textContent = "Unsupported";
+        updateHwBadge();
+        renderCompatAlert();
+        return;
+      }
+
       if (navigator.gpu) {
         try {
           const adapter = await navigator.gpu.requestAdapter();
@@ -676,14 +742,29 @@ uv run sysone-serve --model Qwen/Qwen3.5-0.8B --head-dir my_domain/model --port 
             const info = adapter.info || {};
             const gpuName = [info.vendor, info.architecture].filter(Boolean).join(" ") || "GPU";
             browserHwLabel = `Hardware: WebGPU (${gpuName})`;
+            if (isMobile || lowMem) {
+              compatIssue = {
+                level: "warn",
+                html: "<strong>Limited device memory detected:</strong> Downloading and running the ~350 MB model in-browser may be slow or unstable on mobile/low-RAM devices. Desktop Chrome or Edge with WebGPU is recommended."
+              };
+            } else {
+              compatIssue = null;
+            }
             updateHwBadge();
+            renderCompatAlert();
             return;
           }
         } catch {}
       }
+
       browserDevice = "wasm";
       browserHwLabel = `Hardware: WASM CPU (${cores} threads)`;
+      compatIssue = {
+        level: "warn",
+        html: "<strong>Browser compatibility notice:</strong> WebGPU is not available in this browser, so the ~350 MB model will fall back to <strong>WASM CPU</strong> (slower). For GPU acceleration, use Chrome/Edge 113+ or Safari 26+, or switch to <strong>Live Local API</strong>."
+      };
       updateHwBadge();
+      renderCompatAlert();
     }
 
     async function updateHwBadge() {
@@ -713,6 +794,7 @@ uv run sysone-serve --model Qwen/Qwen3.5-0.8B --head-dir my_domain/model --port 
       document.getElementById("apiEndpoint").style.display = m === "api" ? "inline-block" : "none";
       document.getElementById("browserLoader").style.display = m === "browser" ? "flex" : "none";
       updateHwBadge();
+      renderCompatAlert();
     };
 
     function setRingProgress(pct) {
