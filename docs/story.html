@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SysOne — From Qwen3.5 Surgery to Training &amp; Inference</title>
+  <title>SysOne | From Qwen3.5 Surgery to Training &amp; Inference</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -391,7 +391,7 @@
       },
       {
         act: 2, actName: "ACT 3 · INFERENCE", pillCls: "infer", short: "7. Typed Output",
-        caption: "Calibrated typed JSON returns in ~280 ms! High confidence (0.88 ≥ 0.85) takes the fast path—skipping the 35B LLM.",
+        caption: "Calibrated typed JSON returns in ~280 ms! High confidence (0.88 ≥ 0.85) takes the fast path, skipping the 35B LLM.",
         inTag: "8 branch vectors", inLit: "lit-green",
         inText: `4-Layer Fusion → SysOne Head\n÷ τ_choice / τ_noul / τ_score\n\nFast-path gate:\n  if conf >= 0.85 → return\n  else → escalate to 35B`,
         outTag: "280 ms · fast path ✓", outLit: "lit-green",

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SysOne — Visual Explainer &amp; Subsystem Internals</title>
+  <title>SysOne | Visual Explainer &amp; Subsystem Internals</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -404,16 +404,16 @@
 
     const INFER_STEPS = {
       swe: [
-        { text: "1. Input request arrives ONCE — like parsing a payload before branching.", sub: "deltanet" },
+        { text: "1. Input request arrives ONCE, like parsing a payload before branching.", sub: "deltanet" },
         { text: "2. Engine parses State once and snapshots its internal RAM (no text-printer loop).", sub: "deltanet" },
-        { text: "3. Snapshot fork()s into 4 isolated worker lanes — all starting at exact offset L (0% order bias).", sub: "deltanet" },
+        { text: "3. Snapshot fork()s into 4 isolated worker lanes, all starting at exact offset L (0% order bias).", sub: "deltanet" },
         { text: "4. Last 4 pipeline stages merge into one clean summary vector per branch.", sub: "fusion" },
         { text: "5. 2 MB scorer returns strict typed JSON (choice / score / noul) + honest confidence for fast-path routing!", sub: "head" }
       ],
       ml: [
-        { text: "1. State enters ONCE — no options attached yet.", sub: "deltanet" },
+        { text: "1. State enters ONCE, with no options attached yet.", sub: "deltanet" },
         { text: "2. Qwen3.5 runs 3× Gated DeltaNet + 1× Attention layers and snapshots the Prefix Cache.", sub: "deltanet" },
-        { text: "3. Prefix Cache clones across all 4 parallel branches — every option starts at exact pos = L.", sub: "deltanet" },
+        { text: "3. Prefix Cache clones across all 4 parallel branches; every option starts at exact pos = L.", sub: "deltanet" },
         { text: "4. Last 4 transformer layers fuse via learned softmax weights for each option.", sub: "fusion" },
         { text: "5. SysOne Head combines (Yes − No) probe + zero-init residual MLP → τ-calibrated probabilities!", sub: "head" }
       ]
@@ -443,11 +443,11 @@
         sweEq: "mem = parse_once(state)   // O(1)\nscores = parallel_map(opt => score(clone(mem), opt, offset=len(state)), options)",
         sweBullets: [
           "<b>Zero order bugs:</b> Shuffling options in your array changes output probabilities by 0.0%.",
-          "<b>No JSON.parse() failures:</b> There is no text generation loop—only deterministic typed scores.",
+          "<b>No JSON.parse() failures:</b> There is no text generation loop, only deterministic typed scores.",
           "<b>Fast-path ready:</b> Handle high-confidence items locally; escalate only uncertain edge cases."
         ],
         title: "Inside: Qwen3.5 Hybrid Gated DeltaNet + Prefix Cache Cloning",
-        desc: "Qwen3.5 repeats 3 Gated DeltaNet (recurrent linear attention) layers + 1 standard Attention layer. A 4D attention mask alone CANNOT isolate packed options inside a recurrent state S_t—so we prefill State ONCE, snapshot S_t + KV cache, and clone it across K parallel option lanes.",
+        desc: "Qwen3.5 repeats 3 Gated DeltaNet (recurrent linear attention) layers + 1 standard Attention layer. A 4D attention mask alone CANNOT isolate packed options inside a recurrent state S_t, so we prefill State ONCE, snapshot S_t + KV cache, and clone it across K parallel option lanes.",
         eq: "S_t = α_t · S_{t-1} + β_t · (v_t − S_{t-1} k_t) k_tᵀ   |   Each option i starts from identical (S_L, KV_L, pos=L)",
         bullets: [
           "<b>Zero order bias (0.0% flip rate):</b> Option 1 and Option 4 see the exact same recurrent state S_L and RoPE position L.",
@@ -485,7 +485,7 @@
       },
       fusion: {
         sweTitle: "Inside: Multi-Stage Tap (Reading the Last 4 Layers)",
-        sweDesc: "The very last layer of an LLM is tuned to predict English words, discarding earlier high-level features (topic, intent, logic). We tap the last 4 layers and blend them with 4 learned weights—like combining signals from 4 pipeline stages.",
+        sweDesc: "The very last layer of an LLM is tuned to predict English words, discarding earlier high-level features (topic, intent, logic). We tap the last 4 layers and blend them with 4 learned weights, like combining signals from 4 pipeline stages.",
         sweEq: "feature = w0*stage[-4] + w1*stage[-3] + w2*stage[-2] + w3*stage[-1]  // starts at [0, 0, 0, 1.0]",
         sweBullets: [
           "<b>Safe default:</b> Starts at [0, 0, 0, 1.0] so out-of-the-box behavior equals the base model.",
@@ -496,7 +496,7 @@
         desc: "Instead of reading only the final transformer layer (which is specialized for next-token prediction), SysOne fuses the last 4 layers using learned softmax weights.",
         eq: "h_fused = Σ_{k=0..3} softmax(α)_k · H_{N - 3 + k}   |   Init: α = [-6, -6, -6, +6] → [0, 0, 0, 1.0]",
         bullets: [
-          "<b>Zero-shot safe at step 0:</b> Because α starts at [-6, -6, -6, +6], step 0 uses 100% of the final layer—preserving exact Yes−No equivalence.",
+          "<b>Zero-shot safe at step 0:</b> Because α starts at [-6, -6, -6, +6], step 0 uses 100% of the final layer, preserving exact Yes−No equivalence.",
           "<b>Richer semantics during training:</b> Earlier layers carry topic, entailment, and entity signals that get compressed away in the last layer.",
           "<b>Cost:</b> Only 4 scalar parameters!"
         ],
@@ -574,7 +574,7 @@
         bullets: [
           "<b>DeltaNet projections (75% of layers):</b> in_proj_qkv, in_proj_z, out_proj.",
           "<b>Attention projections (25% of layers):</b> q_proj, k_proj, v_proj, o_proj.",
-          "<b>SwiGLU MLP (100% of layers):</b> gate_proj, up_proj, down_proj — stores task reasoning!"
+          "<b>SwiGLU MLP (100% of layers):</b> gate_proj, up_proj, down_proj (stores task reasoning!)"
         ],
         svg: `
           <svg class="sub-svg" viewBox="0 0 380 210">
