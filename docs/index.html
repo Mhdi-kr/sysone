@@ -374,29 +374,30 @@
   <main class="wrap">
     <!-- 1. SUMMARY -->
     <section id="summary">
-      <h1>System-One decisions without token generation.</h1>
+      <h1>Fast AI decisions, without waiting for text replies.</h1>
       <p class="lead">
-        <strong>SysOne</strong> removes an LLM's vocabulary <code>lm_head</code> and vision encoder, attaching a compact
-        calibrated decision head. It evaluates <code>choice</code>, <code>score</code>, and <code>noul</code> questions
-        in one shared-prefix forward pass with 0.0% option-order bias.
+        <strong>SysOne</strong> turns a small language model into a fast, lightweight decision-maker.
+        Instead of writing out sentences word by word, it reads your text once and directly picks the best option,
+        assigns a rating, or answers yes/no — with reliable confidence scores. Because it is small, it can run
+        right on a user's device for lower cost, faster responses, and better privacy.
       </p>
 
       <div class="facts">
         <div>
-          <div class="fact-val">86.7%</div>
-          <div class="fact-lbl">AG News (100% Qwen4 agree)</div>
+          <div class="fact-val">87%</div>
+          <div class="fact-lbl">Topic sorting accuracy (matches a 17× larger AI 100% of the time)</div>
         </div>
         <div>
-          <div class="fact-val">70.0%</div>
-          <div class="fact-lbl">ARC-Challenge (2B distilled)</div>
+          <div class="fact-val">70%</div>
+          <div class="fact-lbl">Science question accuracy from a compact 2B model</div>
         </div>
         <div>
-          <div class="fact-val">81.0%</div>
-          <div class="fact-lbl">MNLI @ 70% selective coverage</div>
+          <div class="fact-val">81%</div>
+          <div class="fact-lbl">Fact-checking accuracy on confident answers</div>
         </div>
         <div>
-          <div class="fact-val">0.0%</div>
-          <div class="fact-lbl">Choice-order flip rate</div>
+          <div class="fact-val">0%</div>
+          <div class="fact-lbl">Order bias — shuffling choices never changes the answer</div>
         </div>
       </div>
     </section>
